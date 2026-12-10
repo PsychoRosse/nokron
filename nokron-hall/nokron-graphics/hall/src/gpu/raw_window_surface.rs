@@ -1,0 +1,43 @@
+use math::Extent;
+
+#[derive(Debug)]
+pub struct RawWindowSurface {
+    surface: wgpu::Surface<'static>,
+    config: wgpu::SurfaceConfiguration,
+}
+
+impl RawWindowSurface {
+    pub(crate) fn new(surface: wgpu::Surface<'static>, config: wgpu::SurfaceConfiguration) -> Self {
+        Self { surface, config }
+    }
+}
+
+impl RawWindowSurface {
+    pub(crate) fn _size(&self) -> Extent {
+        Extent::clamped(self.config.width, self.config.height)
+    }
+
+    pub(crate) fn set_size(&mut self, size: Extent) {
+        self.config.width = size.width();
+        self.config.height = size.height();
+    }
+
+    pub(crate) fn _resize(&mut self, size: Extent, device: &wgpu::Device) {
+        self.config.width = size.width();
+        self.config.height = size.height();
+
+        self.surface.configure(device, &self.config);
+    }
+
+    pub(crate) fn reconfigure(&self, device: &wgpu::Device) {
+        self.surface.configure(device, &self.config);
+    }
+
+    pub(crate) fn get_current_texture(&self) -> wgpu::CurrentSurfaceTexture {
+        self.surface.get_current_texture()
+    }
+
+    pub(crate) const fn config(&self) -> &wgpu::SurfaceConfiguration {
+        &self.config
+    }
+}

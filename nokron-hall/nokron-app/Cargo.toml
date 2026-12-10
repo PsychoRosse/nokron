@@ -11,7 +11,7 @@ authors.workspace = true
 path = "src/_lib.rs"
 
 [dependencies]
-dum.workspace = true
+graphics.workspace = true
 math.workspace = true
 ecs.workspace = true
 window.workspace = true
