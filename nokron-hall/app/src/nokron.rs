@@ -1,4 +1,4 @@
-use glumy::{
+use window::{
     Application, ApplicationError, EventLoopError, KeyboardEvent, WindowApplication,
     WindowAttributes, WindowEvent, WindowFrontend, WindowHandle, WindowId, WindowResizedEvent,
 };

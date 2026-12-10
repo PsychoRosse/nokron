@@ -1,12 +1,11 @@
 [workspace]
 members = [
     "nokron-main",
-    "nokron-hall/glumy",
+    "nokron-hall/nokron-window",
     "nokron-hall/nokron-math",
     "nokron-hall/nokron-ecs",
     "nokron-hall/dum",
     "nokron-hall/app",
-    "nokron-hall/nokron-plugin",
 ]
 
 resolver = "3"
@@ -30,8 +29,7 @@ bytemuck = "1.25.2"
 serde = { version = "1.0.229", features = ["derive"] }
 
 app = { package = "app", path = "nokron-hall/app" }
-plugin = { package = "nokron-plugin", path = "nokron-hall/nokron-plugin" }
-glumy = { package = "glumy", path = "nokron-hall/glumy" }
+window = { package = "nokron-window", path = "nokron-hall/nokron-window" }
 math = { package = "plam", path = "nokron-hall/nokron-math" }
 ecs = { package = "nokron-ecs", path = "nokron-hall/nokron-ecs" }
 dum = { package = "dum", path = "nokron-hall/dum" }

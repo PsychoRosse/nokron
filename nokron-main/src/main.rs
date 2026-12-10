@@ -1,6 +1,6 @@
 use {
     app::Nokron,
-    glumy::{EventLoopError, WindowAttributes, WindowPlugin},
+    window::{EventLoopError, WindowAttributes, WindowPlugin},
 };
 
 fn main() -> Result<(), EventLoopError> {

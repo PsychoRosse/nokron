@@ -63,8 +63,8 @@ name = "app"
 version = "0.1.0"
 dependencies = [
  "dum",
- "glumy",
  "nokron-ecs",
+ "nokron-window",
  "plam",
 ]
 
@@ -321,8 +321,8 @@ version = "1.0.0"
 dependencies = [
  "bitflags",
  "bytemuck",
- "glumy",
  "nokron-ecs",
+ "nokron-window",
  "plam",
  "pollster",
  "raw-window-handle",
@@ -424,17 +424,6 @@ dependencies = [
  "slotmap",
  "wasm-bindgen",
  "web-sys",
-]
-
-[[package]]
-name = "glumy"
-version = "1.1.0"
-dependencies = [
- "nokron-ecs",
- "plam",
- "raw-window-handle",
- "thiserror 2.0.21",
- "winit",
 ]
 
 [[package]]
@@ -686,14 +675,6 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "5d15f86d12da44cd8d4ec3c73984537eb7f4cadcb9776a575a0a8a05ca11005c"
 
 [[package]]
-name = "main"
-version = "0.1.0"
-dependencies = [
- "app",
- "glumy",
-]
-
-[[package]]
 name = "memchr"
 version = "2.8.3"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -784,13 +765,22 @@ dependencies = [
 ]
 
 [[package]]
-name = "nokron-plugin"
+name = "nokron-main"
 version = "0.1.0"
 dependencies = [
- "dum",
- "glumy",
+ "app",
+ "nokron-window",
+]
+
+[[package]]
+name = "nokron-window"
+version = "1.1.0"
+dependencies = [
  "nokron-ecs",
  "plam",
+ "raw-window-handle",
+ "thiserror 2.0.21",
+ "winit",
 ]
 
 [[package]]

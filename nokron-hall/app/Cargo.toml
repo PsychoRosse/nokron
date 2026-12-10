@@ -22,4 +22,4 @@ rustdoc-args = ["--document-private-items"]
 dum.workspace = true
 math.workspace = true
 ecs.workspace = true
-glumy.workspace = true
+window.workspace = true

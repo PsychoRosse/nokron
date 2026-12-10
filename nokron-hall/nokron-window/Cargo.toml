@@ -1,0 +1,24 @@
+[package]
+name = "nokron-window"
+version = "1.1.0"
+edition = "2024"
+description = "A lightweight, ergonomic windowing abstraction built on winit."
+license = "MIT OR Apache-2.0"
+repository = "https://github.com/PsychoRosse/nokron"
+readme = "README.md"
+keywords = ["window", "winit"]
+categories = ["game-development"]
+
+[[bin]]
+name = "nokron-window"
+path = "sandbox/src/main.rs"
+
+[lib]
+path = "hall/src/_lib.rs"
+
+[dependencies]
+math.workspace = true
+ecs.workspace = true
+winit.workspace = true
+thiserror.workspace = true
+raw-window-handle.workspace = true

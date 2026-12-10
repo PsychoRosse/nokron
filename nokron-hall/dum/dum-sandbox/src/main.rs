@@ -1,4 +1,9 @@
-fn main() -> Result<(), glumy::EventLoopError> {
+use window::{
+    Application, ApplicationError, EventLoopError, WindowApplication, WindowAttributes,
+    WindowEvent, WindowFrontend, WindowHandle, WindowId,
+};
+
+fn main() -> Result<(), EventLoopError> {
     DumApp::default().run()
 }
 
@@ -8,17 +13,17 @@ struct DumApp {
 }
 
 impl DumApp {
-    pub fn run(self) -> Result<(), glumy::EventLoopError> {
-        glumy::WindowApplication::new(glumy::WindowAttributes::default(), self).run()
+    pub fn run(self) -> Result<(), EventLoopError> {
+        WindowApplication::new(WindowAttributes::default(), self).run()
     }
 }
 
-impl glumy::Application for DumApp {
+impl Application for DumApp {
     fn start(
         &mut self,
-        window: &impl glumy::WindowFrontend,
-        handle: &impl glumy::WindowHandle,
-    ) -> Result<(), glumy::ApplicationError> {
+        window: &impl WindowFrontend,
+        handle: &impl WindowHandle,
+    ) -> Result<(), ApplicationError> {
         let target = handle.target().unwrap();
 
         let mut orchest =
@@ -31,20 +36,16 @@ impl glumy::Application for DumApp {
         Ok(())
     }
 
-    fn event(
-        &mut self,
-        event: glumy::WindowEvent,
-        _: glumy::WindowId,
-    ) -> Result<(), glumy::ApplicationError> {
+    fn event(&mut self, event: WindowEvent, _: WindowId) -> Result<(), ApplicationError> {
         let Some(orchest) = &mut self.orchest else {
             return Ok(());
         };
 
         match event {
-            glumy::WindowEvent::SurfaceResized(extent) => {
+            WindowEvent::SurfaceResized(extent) => {
                 orchest.resize(extent.size());
             }
-            glumy::WindowEvent::RedrawRequested => {
+            WindowEvent::RedrawRequested => {
                 if let Ok(mut frame) = orchest.begin_frame() {
                     frame.render_pass(
                         dum::DrawPassDescriptor {
