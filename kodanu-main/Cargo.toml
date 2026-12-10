@@ -1,9 +1,0 @@
-[package]
-name = "kodanu-main"
-version = "0.1.0"
-edition = "2024"
-
-[dependencies]
-app.workspace = true
-glumy.workspace = true
-plugin.workspace = true

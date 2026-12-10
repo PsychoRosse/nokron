@@ -62,9 +62,9 @@ dependencies = [
 name = "app"
 version = "0.1.0"
 dependencies = [
- "clama",
  "dum",
  "glumy",
+ "nokron-ecs",
  "plam",
 ]
 
@@ -228,24 +228,6 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "f079e83a288787bcd14a6aea84cee5c87a67c5a3e660c30f557a3d24761b3527"
 
 [[package]]
-name = "clama"
-version = "0.1.0"
-dependencies = [
- "clama-macros",
- "thiserror 2.0.21",
-]
-
-[[package]]
-name = "clama-macros"
-version = "0.1.0"
-dependencies = [
- "proc-macro-crate",
- "proc-macro2",
- "quote",
- "syn 2.0.119",
-]
-
-[[package]]
 name = "codespan-reporting"
 version = "0.13.1"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -339,8 +321,8 @@ version = "1.0.0"
 dependencies = [
  "bitflags",
  "bytemuck",
- "clama",
  "glumy",
+ "nokron-ecs",
  "plam",
  "pollster",
  "raw-window-handle",
@@ -448,7 +430,7 @@ dependencies = [
 name = "glumy"
 version = "1.1.0"
 dependencies = [
- "clama",
+ "nokron-ecs",
  "plam",
  "raw-window-handle",
  "thiserror 2.0.21",
@@ -633,15 +615,6 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "e2db585e1d738fc771bf08a151420d3ed193d9d895a36df7f6f8a9456b911ddc"
 
 [[package]]
-name = "kodanu-main"
-version = "0.1.0"
-dependencies = [
- "app",
- "glumy",
- "plugin",
-]
-
-[[package]]
 name = "libc"
 version = "0.2.191"
 source = "registry+https://github.com/rust-lang/crates.io-index"
@@ -711,6 +684,14 @@ name = "log"
 version = "0.4.35"
 source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "5d15f86d12da44cd8d4ec3c73984537eb7f4cadcb9776a575a0a8a05ca11005c"
+
+[[package]]
+name = "main"
+version = "0.1.0"
+dependencies = [
+ "app",
+ "glumy",
+]
 
 [[package]]
 name = "memchr"
@@ -793,6 +774,23 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
 checksum = "ee6cda3051665f1fb8d9e08fc35c96d5a244fb1be711a03b71118828afc9a873"
 dependencies = [
  "jni-sys 0.3.1",
+]
+
+[[package]]
+name = "nokron-ecs"
+version = "0.1.0"
+dependencies = [
+ "thiserror 2.0.21",
+]
+
+[[package]]
+name = "nokron-plugin"
+version = "0.1.0"
+dependencies = [
+ "dum",
+ "glumy",
+ "nokron-ecs",
+ "plam",
 ]
 
 [[package]]
@@ -1058,16 +1056,6 @@ version = "2.0.0"
 dependencies = [
  "serde",
  "thiserror 2.0.21",
-]
-
-[[package]]
-name = "plugin"
-version = "0.1.0"
-dependencies = [
- "clama",
- "dum",
- "glumy",
- "plam",
 ]
 
 [[package]]

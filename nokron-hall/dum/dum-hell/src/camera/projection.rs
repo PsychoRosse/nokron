@@ -1,0 +1,22 @@
+use crate::PerspectiveProjection;
+
+use math::Mat4;
+
+#[derive(Debug, Clone, Copy)]
+pub enum Projection {
+    Perspective(PerspectiveProjection),
+}
+
+impl Default for Projection {
+    fn default() -> Self {
+        Self::Perspective(PerspectiveProjection::default())
+    }
+}
+
+impl Projection {
+    pub fn projection_matrix(&self) -> Mat4 {
+        match self {
+            Projection::Perspective(projection) => projection.projection_matrix(),
+        }
+    }
+}

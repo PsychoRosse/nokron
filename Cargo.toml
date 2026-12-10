@@ -1,12 +1,12 @@
 [workspace]
 members = [
-    "kodanu-main",
-    "kodanu-hell/glumy",
-    "kodanu-hell/plam",
-    "kodanu-hell/clama",
-    "kodanu-hell/dum",
-    "kodanu-hell/app",
-    "kodanu-hell/plugin",
+    "nokron-main",
+    "nokron-hall/glumy",
+    "nokron-hall/nokron-math",
+    "nokron-hall/nokron-ecs",
+    "nokron-hall/dum",
+    "nokron-hall/app",
+    "nokron-hall/nokron-plugin",
 ]
 
 resolver = "3"
@@ -19,11 +19,6 @@ homepage = "https://github.com/PsychoRosse"
 authors = ["PsychoRosse"]
 
 [workspace.dependencies]
-glumy = { package = "glumy", path = "kodanu-hell/glumy" }
-plam = { package = "plam", path = "kodanu-hell/plam" }
-clama = { package = "clama", path = "kodanu-hell/clama" }
-dum = { package = "dum", path = "kodanu-hell/dum" }
-
 winit = "0.31.0-beta.4"
 wgpu = "30.0.2"
 thiserror = "2.0.21"
@@ -34,5 +29,9 @@ bytemuck = "1.25.2"
 
 serde = { version = "1.0.229", features = ["derive"] }
 
-app = { package = "app", path = "kodanu-hell/app" }
-plugin = { package = "plugin", path = "kodanu-hell/plugin" }
+app = { package = "app", path = "nokron-hall/app" }
+plugin = { package = "nokron-plugin", path = "nokron-hall/nokron-plugin" }
+glumy = { package = "glumy", path = "nokron-hall/glumy" }
+math = { package = "plam", path = "nokron-hall/nokron-math" }
+ecs = { package = "nokron-ecs", path = "nokron-hall/nokron-ecs" }
+dum = { package = "dum", path = "nokron-hall/dum" }

@@ -1,0 +1,86 @@
+use glumy::{
+    Application, ApplicationError, EventLoopError, KeyboardEvent, WindowApplication,
+    WindowAttributes, WindowEvent, WindowFrontend, WindowHandle, WindowId, WindowResizedEvent,
+};
+
+use {
+    dum::RawOrchestrator,
+    ecs::{IntoSystem, Plugin, Scene, StageId, StageLabel},
+};
+
+#[derive(Default)]
+pub struct Nokron {
+    scene: Scene,
+}
+
+impl Nokron {
+    pub fn run_from(mut self, attributes: WindowAttributes) -> Result<(), EventLoopError> {
+        self.scene.has_default_stages();
+
+        WindowApplication::new(attributes, self).run()?;
+
+        Ok(())
+    }
+}
+
+impl Nokron {
+    pub fn has_plugin<P: Plugin>(mut self, plugin: P) -> Self {
+        self.scene.has_plugin(plugin);
+        self
+    }
+
+    pub fn has_system<L, Marker, S>(mut self, stage: StageId<L>, system: S) -> Self
+    where
+        L: StageLabel,
+        S: IntoSystem<Marker>,
+    {
+        self.scene.has_system(stage, system);
+        self
+    }
+}
+
+#[allow(unused_must_use)]
+impl Application for Nokron {
+    fn start(
+        &mut self,
+        window: &impl WindowFrontend,
+        handle: &impl WindowHandle,
+    ) -> Result<(), ApplicationError> {
+        let target = handle
+            .target()
+            .map_err(|_| ApplicationError::TargetHandleCreate)?;
+
+        let mut orchestrator =
+            RawOrchestrator::block_on_new(target.raw_window(), target.raw_display())
+                .map_err(|_| ApplicationError::OrchestratorCreate)?;
+
+        orchestrator.resize(window.size());
+
+        self.scene.insert_res(orchestrator);
+        self.scene.startup().unwrap();
+
+        Ok(())
+    }
+
+    #[inline]
+    fn event(&mut self, event: WindowEvent, _: WindowId) -> Result<(), ApplicationError> {
+        match event {
+            WindowEvent::RedrawRequested => {
+                self.scene.run().unwrap();
+            }
+            WindowEvent::KeyboardInput(input) => {
+                self.scene
+                    .get_event_now::<KeyboardEvent>()
+                    .map(|e| e.send(input));
+            }
+            WindowEvent::SurfaceResized(size) => {
+                self.scene
+                    .get_event_now::<WindowResizedEvent>()
+                    .map(|e| e.send(size));
+            }
+            _ => {}
+        }
+
+        Ok(())
+    }
+}
