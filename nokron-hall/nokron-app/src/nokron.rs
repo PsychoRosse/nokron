@@ -39,7 +39,6 @@ impl Nokron {
     }
 }
 
-#[allow(unused_must_use)]
 impl Application for Nokron {
     fn start(
         &mut self,
@@ -56,8 +55,8 @@ impl Application for Nokron {
 
         orchestrator.resize(window.size());
 
-        self.scene.insert_res(orchestrator);
-        self.scene.startup().unwrap();
+        self.scene.insert_res(orchestrator).unwrap_or_default();
+        self.scene.startup().unwrap_or_default();
 
         Ok(())
     }
@@ -71,12 +70,12 @@ impl Application for Nokron {
             WindowEvent::KeyboardInput(input) => {
                 self.scene
                     .get_event_now::<KeyboardEvent>()
-                    .map(|e| e.send(input));
+                    .map(|event| event.send(input));
             }
             WindowEvent::SurfaceResized(size) => {
                 self.scene
                     .get_event_now::<WindowResizedEvent>()
-                    .map(|e| e.send(size));
+                    .map(|event| event.send(size));
             }
             _ => {}
         }
