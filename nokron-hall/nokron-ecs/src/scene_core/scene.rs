@@ -6,8 +6,6 @@ use crate::{
     StartupStage, System, SystemParamError, UpdateStage,
 };
 
-use std::cell::{Ref, RefMut};
-
 #[derive(Default)]
 pub struct Scene {
     scheduler: Scheduler,
@@ -105,7 +103,10 @@ impl Scene {
         Ok(self.components.insert(entity, component)?)
     }
 
-    pub fn remove_component<C: Component>(&self, entity: Entity) -> Result<Option<C>, SceneError> {
+    pub fn remove_component<C: Component>(
+        &mut self,
+        entity: Entity,
+    ) -> Result<Option<C>, SceneError> {
         Ok(self.components.remove::<C>(entity)?)
     }
 
@@ -113,15 +114,13 @@ impl Scene {
         self.components.register::<C>();
     }
 
-    pub fn find_component<C: Component>(
-        &self,
-    ) -> Result<Ref<'_, SparseSet<C>>, ComponentRegistryError> {
+    pub fn find_component<C: Component>(&self) -> Result<&SparseSet<C>, ComponentRegistryError> {
         self.components.find::<C>()
     }
 
     pub fn find_component_mut<C: Component>(
-        &self,
-    ) -> Result<RefMut<'_, SparseSet<C>>, ComponentRegistryError> {
+        &mut self,
+    ) -> Result<&mut SparseSet<C>, ComponentRegistryError> {
         self.components.find_mut::<C>()
     }
 }
