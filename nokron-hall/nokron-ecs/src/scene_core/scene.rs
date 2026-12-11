@@ -131,11 +131,11 @@ impl Scene {
         Ok(self.resources.insert(resource)?)
     }
 
-    pub fn get_res<R: Resource>(&self) -> Result<Option<Ref<'_, R>>, ResourceRegistryError> {
+    pub fn get_res<R: Resource>(&self) -> Result<Option<&R>, ResourceRegistryError> {
         self.resources.get::<R>()
     }
 
-    pub fn get_res_mut<R: Resource>(&self) -> Result<Option<RefMut<'_, R>>, ResourceRegistryError> {
+    pub fn get_res_mut<R: Resource>(&mut self) -> Result<Option<&mut R>, ResourceRegistryError> {
         self.resources.get_mut::<R>()
     }
 
