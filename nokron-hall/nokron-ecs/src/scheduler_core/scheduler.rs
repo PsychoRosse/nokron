@@ -2,13 +2,13 @@ use crate::{Scene, Stage, StageId, StageLabel, Startup, System, SystemParamError
 
 use std::{
     any::TypeId,
-    cell::{Cell, RefCell},
+    cell::{Cell, UnsafeCell},
     collections::HashMap,
 };
 
 #[derive(Default)]
 pub struct Scheduler {
-    stages: RefCell<Vec<Stage>>,
+    stages: UnsafeCell<Vec<Stage>>,
     indices: HashMap<TypeId, usize>,
     startup_index: Option<usize>,
     startup_run: Cell<bool>,
@@ -41,7 +41,8 @@ impl Scheduler {
             return Ok(());
         };
 
-        self.stages.borrow_mut()[index].run(scene)?;
+        let stages = unsafe { &mut *self.stages.get() };
+        stages[index].run(scene)?;
 
         self.startup_run.set(true);
 
@@ -49,7 +50,7 @@ impl Scheduler {
     }
 
     pub fn run(&self, scene: &Scene) -> Result<(), SystemParamError> {
-        let mut stages = self.stages.borrow_mut();
+        let stages = unsafe { &mut *self.stages.get() };
 
         for (index, stage) in stages.iter_mut().enumerate() {
             if Some(index) == self.startup_index {
