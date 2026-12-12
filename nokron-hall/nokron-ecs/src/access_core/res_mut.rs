@@ -1,6 +1,10 @@
 use crate::{Resource, Scene, SystemParam, SystemParamError};
 
-use std::ops::{Deref, DerefMut};
+use std::{
+    any::type_name,
+    ops::{Deref, DerefMut},
+    panic::Location,
+};
 
 pub struct ResMut<'a, R: Resource> {
     value: &'a mut R,
@@ -34,8 +38,8 @@ impl<R: Resource> SystemParam for ResMut<'_, R> {
         let value = scene
             .get_res_mut::<R>()?
             .ok_or(SystemParamError::ResourceNotFound {
-                resource: std::any::type_name::<R>(),
-                location: std::panic::Location::caller(),
+                resource: type_name::<R>(),
+                location: Location::caller(),
             })?;
 
         Ok(ResMut::new(value))

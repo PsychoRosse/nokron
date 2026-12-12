@@ -14,7 +14,7 @@ impl<'a, T: JoinTuple + 'a> JoinIter<'a, T> {
     pub(crate) fn new(accesses: T) -> Self {
         let pointers = accesses.into_pointers();
 
-        let (entities, len) = unsafe { T::entities(&pointers) };
+        let (entities, len) = T::entities(&pointers);
 
         Self {
             pointers,
@@ -35,7 +35,7 @@ impl<'a, T: JoinTuple + 'a> Iterator for JoinIter<'a, T> {
 
             self.index += 1;
 
-            let Some(item) = (unsafe { T::get(&mut self.pointers, entity) }) else {
+            let Some(item) = T::get(&mut self.pointers, entity) else {
                 continue;
             };
 

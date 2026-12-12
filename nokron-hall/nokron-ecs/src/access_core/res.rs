@@ -1,6 +1,6 @@
 use crate::{Resource, Scene, SystemParam, SystemParamError};
 
-use std::ops::Deref;
+use std::{any::type_name, ops::Deref, panic::Location};
 
 pub struct Res<'a, R: Resource> {
     value: &'a R,
@@ -28,8 +28,8 @@ impl<R: Resource> SystemParam for Res<'_, R> {
         let value = scene
             .get_res::<R>()?
             .ok_or(SystemParamError::ResourceNotFound {
-                resource: std::any::type_name::<R>(),
-                location: std::panic::Location::caller(),
+                resource: type_name::<R>(),
+                location: Location::caller(),
             })?;
 
         Ok(Res::new(value))

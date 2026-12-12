@@ -1,6 +1,6 @@
 use crate::Entity;
 
-pub unsafe trait JoinAccess {
+pub trait JoinAccess {
     type Pointer: Copy;
     type Item<'a>
     where
@@ -8,9 +8,9 @@ pub unsafe trait JoinAccess {
 
     fn into_pointer(self) -> Self::Pointer;
 
-    unsafe fn entities(pointer: Self::Pointer) -> (*const Entity, usize);
+    fn entities(pointer: Self::Pointer) -> (*const Entity, usize);
 
-    unsafe fn get<'a>(pointer: Self::Pointer, entity: Entity) -> Option<Self::Item<'a>>
+    fn get<'a>(pointer: Self::Pointer, entity: Entity) -> Option<Self::Item<'a>>
     where
         Self: 'a;
 }

@@ -1,6 +1,6 @@
 use crate::Entity;
 
-pub unsafe trait JoinTuple {
+pub trait JoinTuple {
     type Pointers;
     type Item<'a>
     where
@@ -8,9 +8,9 @@ pub unsafe trait JoinTuple {
 
     fn into_pointers(self) -> Self::Pointers;
 
-    unsafe fn entities(pointers: &Self::Pointers) -> (*const Entity, usize);
+    fn entities(pointers: &Self::Pointers) -> (*const Entity, usize);
 
-    unsafe fn get<'a>(pointers: &mut Self::Pointers, entity: Entity) -> Option<Self::Item<'a>>
+    fn get<'a>(pointers: &mut Self::Pointers, entity: Entity) -> Option<Self::Item<'a>>
     where
         Self: 'a;
 }

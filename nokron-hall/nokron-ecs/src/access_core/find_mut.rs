@@ -59,7 +59,7 @@ impl<C: Component> SystemParam for FindMut<'_, C> {
     }
 }
 
-unsafe impl<C: Component> JoinAccess for &mut FindMut<'_, C> {
+impl<C: Component> JoinAccess for &mut FindMut<'_, C> {
     type Pointer = *mut SparseSet<C>;
     type Item<'a>
         = &'a mut C
@@ -70,11 +70,11 @@ unsafe impl<C: Component> JoinAccess for &mut FindMut<'_, C> {
         self.as_mut_ptr()
     }
 
-    unsafe fn entities(pointer: Self::Pointer) -> (*const Entity, usize) {
+    fn entities(pointer: Self::Pointer) -> (*const Entity, usize) {
         unsafe { (&*pointer).entities_ptr_len() }
     }
 
-    unsafe fn get<'a>(pointer: Self::Pointer, entity: Entity) -> Option<Self::Item<'a>>
+    fn get<'a>(pointer: Self::Pointer, entity: Entity) -> Option<Self::Item<'a>>
     where
         Self: 'a,
     {

@@ -51,7 +51,7 @@ impl<C: Component> SystemParam for Find<'_, C> {
     }
 }
 
-unsafe impl<C: Component> JoinAccess for &Find<'_, C> {
+impl<C: Component> JoinAccess for &Find<'_, C> {
     type Pointer = *const SparseSet<C>;
     type Item<'a>
         = &'a C
@@ -62,11 +62,11 @@ unsafe impl<C: Component> JoinAccess for &Find<'_, C> {
         self.as_ptr()
     }
 
-    unsafe fn entities(pointer: Self::Pointer) -> (*const Entity, usize) {
+    fn entities(pointer: Self::Pointer) -> (*const Entity, usize) {
         unsafe { (&*pointer).entities_ptr_len() }
     }
 
-    unsafe fn get<'a>(pointer: Self::Pointer, entity: Entity) -> Option<Self::Item<'a>>
+    fn get<'a>(pointer: Self::Pointer, entity: Entity) -> Option<Self::Item<'a>>
     where
         Self: 'a,
     {
