@@ -45,14 +45,18 @@ impl Application for Nokron {
         orchestrator.resize(window.size());
 
         self.scene.has_res(orchestrator);
+        
         self.scene.build().unwrap_or_default();
+        self.scene.startup().unwrap_or_default();
 
         Ok(())
     }
 
     fn event(&mut self, event: WindowEvent, _: WindowId) -> Result<(), ApplicationError> {
         match event {
-            WindowEvent::RedrawRequested => {}
+            WindowEvent::RedrawRequested => {
+                self.scene.run().unwrap_or_default();
+            }
             _ => {}
         }
 
