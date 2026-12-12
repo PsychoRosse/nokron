@@ -62,11 +62,11 @@ impl Scene {
         Ok(())
     }
 
-    pub fn spawn(&mut self) -> Result<Entity, SceneError> {
+    pub fn spawn(&self) -> Result<Entity, SceneError> {
         Ok(self.cell.spawn()?)
     }
 
-    pub fn despawn(&mut self, entity: Entity) -> Result<(), SceneError> {
+    pub fn despawn(&self, entity: Entity) -> Result<(), SceneError> {
         self.cell.despawn(entity)?;
 
         Ok(())
@@ -87,7 +87,7 @@ impl Scene {
 
 impl Scene {
     pub fn insert_component<C: Component>(
-        &mut self,
+        &self,
         entity: Entity,
         component: C,
     ) -> Result<Option<C>, SceneError> {
@@ -98,14 +98,11 @@ impl Scene {
         Ok(self.cell.insert_component(entity, component)?)
     }
 
-    pub fn remove_component<C: Component>(
-        &mut self,
-        entity: Entity,
-    ) -> Result<Option<C>, SceneError> {
+    pub fn remove_component<C: Component>(&self, entity: Entity) -> Result<Option<C>, SceneError> {
         Ok(self.cell.remove_component::<C>(entity)?)
     }
 
-    pub fn register_component<C: Component>(&mut self) {
+    pub fn register_component<C: Component>(&self) {
         self.cell.register_component::<C>();
     }
 
@@ -114,14 +111,14 @@ impl Scene {
     }
 
     pub fn find_component_mut<C: Component>(
-        &mut self,
+        &self,
     ) -> Result<&mut SparseSet<C>, ComponentRegistryError> {
         self.cell.find_component_mut::<C>()
     }
 }
 
 impl Scene {
-    pub fn res_insert<R: Resource>(&mut self, resource: R) -> Result<Option<R>, SceneError> {
+    pub fn res_insert<R: Resource>(&self, resource: R) -> Result<Option<R>, SceneError> {
         Ok(self.cell.insert_res(resource)?)
     }
 
@@ -133,13 +130,13 @@ impl Scene {
         self.cell.get_res_mut::<R>()
     }
 
-    pub fn remove_res<R: Resource>(&mut self) -> Result<Option<R>, SceneError> {
+    pub fn remove_res<R: Resource>(&self) -> Result<Option<R>, SceneError> {
         Ok(self.cell.remove_res::<R>()?)
     }
 }
 
 impl Scene {
-    pub fn register_event<E: Event>(&mut self) -> &mut Self {
+    pub fn register_event<E: Event>(&self) -> &Self {
         self.cell.register_event::<E>();
         self
     }

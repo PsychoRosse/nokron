@@ -1,20 +1,20 @@
 use crate::{Component, Entity, JoinAccess, Scene, SparseSet, SystemParam, SystemParamError};
 
-use std::{cell::RefMut, ptr::from_mut};
+use std::ptr::from_mut;
 
 pub struct FindMut<'a, C: Component> {
-    storage: RefMut<'a, SparseSet<C>>,
+    storage: &'a mut SparseSet<C>,
 }
 
 impl<'a, C: Component> FindMut<'a, C> {
-    pub(crate) fn new(storage: RefMut<'a, SparseSet<C>>) -> Self {
+    pub(crate) fn new(storage: &'a mut SparseSet<C>) -> Self {
         Self { storage }
     }
 }
 
 impl<C: Component> FindMut<'_, C> {
     pub(crate) fn as_mut_ptr(&mut self) -> *mut SparseSet<C> {
-        from_mut(&mut *self.storage)
+        from_mut(self.storage)
     }
 
     pub fn get(&self, entity: Entity) -> Option<&C> {

@@ -1,20 +1,20 @@
 use crate::{Component, Entity, JoinAccess, Scene, SparseSet, SystemParam, SystemParamError};
 
-use std::{cell::Ref, ptr::from_ref};
+use std::ptr::from_ref;
 
 pub struct Find<'a, C: Component> {
-    storage: Ref<'a, SparseSet<C>>,
+    storage: &'a SparseSet<C>,
 }
 
 impl<'a, C: Component> Find<'a, C> {
-    pub(crate) fn new(storage: Ref<'a, SparseSet<C>>) -> Self {
+    pub(crate) fn new(storage: &'a SparseSet<C>) -> Self {
         Self { storage }
     }
 }
 
 impl<C: Component> Find<'_, C> {
     pub(crate) fn as_ptr(&self) -> *const SparseSet<C> {
-        from_ref(&*self.storage)
+        from_ref(self.storage)
     }
 
     pub fn get(&self, entity: Entity) -> Option<&C> {
