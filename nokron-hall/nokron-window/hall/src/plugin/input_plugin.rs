@@ -4,7 +4,7 @@ use crate::{
 };
 
 use {
-    ecs::{Listener, Plugin, PostUpdateStage, PreUpdateStage, Res, ResMut, Scene},
+    ecs::{EventBuffer, Plugin, PostUpdateStage, PreUpdateStage, Scene, UniqueView, UniqueViewMut},
     math::{MouseDelta, MouseScroll, MouseScrollDelta},
 };
 
@@ -12,7 +12,7 @@ pub struct InputPlugin;
 
 impl Plugin for InputPlugin {
     fn build(&self, scene: &mut Scene) {
-        scene.insert_res(Input::default()).unwrap_or_default();
+        scene.has_res(Input::default());
 
         scene
             .has_system(PreUpdateStage, pre_input_system)
@@ -22,13 +22,13 @@ impl Plugin for InputPlugin {
 }
 
 fn pre_input_system(
-    mut input: ResMut<Input>,
-    keyboard: Listener<KeyboardEvent>,
-    mouse: Listener<MouseEvent>,
-    position: Listener<MousePositionEvent>,
-    wheel: Listener<MouseWheelEvent>,
+    mut input: UniqueViewMut<Input>,
+    keyboard: UniqueView<EventBuffer<KeyboardEvent>>,
+    mouse: UniqueView<EventBuffer<MouseEvent>>,
+    position: UniqueView<EventBuffer<MousePositionEvent>>,
+    wheel: UniqueView<EventBuffer<MouseWheelEvent>>,
 ) {
-    for event in keyboard.iter() {
+    for event in keyboard.read() {
         let key = event.key();
 
         match event.state() {
@@ -41,7 +41,7 @@ fn pre_input_system(
         }
     }
 
-    for event in mouse.iter() {
+    for event in mouse.read() {
         let button = event.button();
 
         match event.state() {
@@ -54,7 +54,7 @@ fn pre_input_system(
         }
     }
 
-    for event in position.iter() {
+    for event in position.read() {
         if let Some(pervious) = input.mouse_position {
             let current = MouseDelta::new(
                 event.position().x() - pervious.x(),
@@ -68,7 +68,7 @@ fn pre_input_system(
         input.mouse_position = Some(event.position());
     }
 
-    for event in wheel.iter() {
+    for event in wheel.read() {
         match event.scroll() {
             MouseScroll::Lines(lines) => {
                 let current = MouseScrollDelta::new(
@@ -94,7 +94,7 @@ fn pre_input_system(
     }
 }
 
-fn post_input_system(mut input: ResMut<Input>) {
+fn post_input_system(mut input: UniqueViewMut<Input>) {
     input.keyboard.clear();
     input.mouse.clear();
 
@@ -102,7 +102,7 @@ fn post_input_system(mut input: ResMut<Input>) {
     input.mouse_wheel_delta = MouseScrollDelta::default();
 }
 
-fn update_input_time(mut input: ResMut<Input>, time: Res<Time>) {
+fn update_input_time(mut input: UniqueViewMut<Input>, time: UniqueView<Time>) {
     input.keyboard.update(time.delta());
     input.mouse.update(time.delta());
 }

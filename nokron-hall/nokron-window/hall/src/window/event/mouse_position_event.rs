@@ -1,6 +1,6 @@
-use math::MousePosition;
+use {ecs::Unique, math::MousePosition};
 
-#[derive(Debug, Clone, Copy)]
+#[derive(Unique, Debug, Clone, Copy)]
 pub struct MousePositionEvent {
     position: MousePosition,
 }

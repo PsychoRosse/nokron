@@ -1,10 +1,10 @@
 use window::{
-    Application, ApplicationError, EventLoopError, KeyboardEvent, WindowApplication,
-    WindowAttributes, WindowEvent, WindowFrontend, WindowHandle, WindowId, WindowResizedEvent,
+    Application, ApplicationError, EventLoopError, WindowApplication, WindowAttributes,
+    WindowEvent, WindowFrontend, WindowHandle, WindowId,
 };
 
 use {
-    ecs::{IntoSystem, Plugin, Scene, StageId, StageLabel},
+    ecs::{Plugin, Scene},
     graphics::RawOrchestrator,
 };
 
@@ -14,9 +14,7 @@ pub struct Nokron {
 }
 
 impl Nokron {
-    pub fn run_from(mut self, attributes: WindowAttributes) -> Result<(), EventLoopError> {
-        self.scene.has_default_stages();
-
+    pub fn run_from(self, attributes: WindowAttributes) -> Result<(), EventLoopError> {
         WindowApplication::new(attributes, self).run()?;
 
         Ok(())
@@ -26,15 +24,6 @@ impl Nokron {
 impl Nokron {
     pub fn has_plugin<P: Plugin>(mut self, plugin: P) -> Self {
         self.scene.has_plugin(plugin);
-        self
-    }
-
-    pub fn has_system<L, Marker, S>(mut self, stage: StageId<L>, system: S) -> Self
-    where
-        L: StageLabel,
-        S: IntoSystem<Marker>,
-    {
-        self.scene.has_system(stage, system);
         self
     }
 }
@@ -55,28 +44,15 @@ impl Application for Nokron {
 
         orchestrator.resize(window.size());
 
-        self.scene.insert_res(orchestrator).unwrap_or_default();
-        self.scene.startup().unwrap_or_default();
+        self.scene.has_res(orchestrator);
+        self.scene.build().unwrap_or_default();
 
         Ok(())
     }
 
-    #[inline]
     fn event(&mut self, event: WindowEvent, _: WindowId) -> Result<(), ApplicationError> {
         match event {
-            WindowEvent::RedrawRequested => {
-                self.scene.run().unwrap();
-            }
-            WindowEvent::KeyboardInput(input) => {
-                self.scene
-                    .get_event_now::<KeyboardEvent>()
-                    .map(|event| event.send(input));
-            }
-            WindowEvent::SurfaceResized(size) => {
-                self.scene
-                    .get_event_now::<WindowResizedEvent>()
-                    .map(|event| event.send(size));
-            }
+            WindowEvent::RedrawRequested => {}
             _ => {}
         }
 

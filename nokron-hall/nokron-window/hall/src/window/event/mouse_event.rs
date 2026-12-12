@@ -1,6 +1,8 @@
 use crate::{Button, ButtonStatus};
 
-#[derive(Debug, Clone, Copy)]
+use ecs::Unique;
+
+#[derive(Unique, Debug, Clone, Copy)]
 pub struct MouseEvent {
     button: Button,
     state: ButtonStatus,

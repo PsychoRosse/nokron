@@ -17,8 +17,10 @@ path = "sandbox/src/main.rs"
 path = "hall/src/_lib.rs"
 
 [dependencies]
-math.workspace = true
 ecs.workspace = true
+shipyard.workspace = true
+
+math.workspace = true
 winit.workspace = true
 thiserror.workspace = true
 raw-window-handle.workspace = true

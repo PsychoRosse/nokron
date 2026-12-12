@@ -1,7 +1,9 @@
+use ecs::{PreUpdateStage, UniqueViewMut};
+
 use crate::Time;
 
 use {
-    ecs::{Plugin, PreUpdateStage, ResMut, Scene},
+    ecs::{Plugin, Scene},
     std::time::{Duration, Instant},
 };
 
@@ -9,12 +11,12 @@ pub struct TimePlugin;
 
 impl Plugin for TimePlugin {
     fn build(&self, scene: &mut Scene) {
-        scene.insert_res(Time::default()).unwrap_or_default();
+        scene.has_res(Time::default());
         scene.has_system(PreUpdateStage, time_system);
     }
 }
 
-fn time_system(mut time: ResMut<Time>) {
+fn time_system(mut time: UniqueViewMut<Time>) {
     let now = Instant::now();
 
     let raw_delta = now

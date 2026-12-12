@@ -1,6 +1,6 @@
-use std::time::Instant;
+use {ecs::Unique, std::time::Instant};
 
-#[derive(Debug)]
+#[derive(Unique, Debug)]
 pub struct Time {
     pub(crate) startup: Instant,
     pub(crate) last: Instant,

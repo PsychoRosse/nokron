@@ -1,11 +1,12 @@
 use crate::{ActionMap, Axis, Button, DeviceState, Key};
 
 use {
+    ecs::Unique,
     math::{MouseDelta, MousePosition, MouseScrollDelta},
     std::time::Duration,
 };
 
-#[derive(Default, Debug)]
+#[derive(Unique, Default, Debug)]
 pub struct Input {
     pub(crate) action_map: ActionMap,
     pub(crate) keyboard: DeviceState<Key>,

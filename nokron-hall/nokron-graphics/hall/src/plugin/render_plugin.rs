@@ -1,6 +1,6 @@
 use crate::{Color, DrawPassDescriptor, RawOrchestrator};
 
-use ecs::{Plugin, RenderStage, Res, Scene};
+use ecs::{Plugin, RenderStage, Scene, UniqueView};
 
 pub struct RenderPlugin;
 
@@ -10,7 +10,7 @@ impl Plugin for RenderPlugin {
     }
 }
 
-fn render_system(orchest: Res<RawOrchestrator>) {
+fn render_system(orchest: UniqueView<RawOrchestrator>) {
     if let Ok(mut frame) = orchest.begin_frame() {
         frame.render_pass(
             DrawPassDescriptor {

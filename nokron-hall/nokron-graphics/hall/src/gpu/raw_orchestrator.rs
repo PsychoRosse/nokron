@@ -5,9 +5,13 @@ use crate::{
     RawObjectBindGroupLayout, RawWindowSurface, RenderTarget, Shader,
 };
 
-use math::{Extent, Mat4};
-use raw_window_handle::{RawDisplayHandle, RawWindowHandle};
+use {
+    ecs::Unique,
+    math::{Extent, Mat4},
+    raw_window_handle::{RawDisplayHandle, RawWindowHandle},
+};
 
+#[derive(Unique)]
 pub struct RawOrchestrator {
     surface: RawWindowSurface,
     _instance: RawGpuInstance,

@@ -1,6 +1,8 @@
 use crate::{Key, KeyStatus};
 
-#[derive(Debug, Clone, Copy)]
+use ecs::Unique;
+
+#[derive(Unique, Debug, Clone, Copy)]
 pub struct KeyboardEvent {
     key: Key,
     state: KeyStatus,

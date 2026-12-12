@@ -1,6 +1,6 @@
-use math::MouseScroll;
+use {ecs::Unique, math::MouseScroll};
 
-#[derive(Debug, Clone, Copy)]
+#[derive(Unique, Debug, Clone, Copy)]
 pub struct MouseWheelEvent {
     scroll: MouseScroll,
 }
