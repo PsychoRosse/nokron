@@ -39,14 +39,12 @@ impl ResourceRegistry {
             return Ok(None);
         };
 
-        let resource =
-            resource
-                .as_any()
-                .downcast_ref::<R>()
-                .ok_or(ResourceRegistryError::TypeMismatch {
-                    resource: type_name::<R>(),
-                    location: Location::caller(),
-                })?;
+        let resource = resource.as_ref().as_any().downcast_ref::<R>().ok_or(
+            ResourceRegistryError::TypeMismatch {
+                resource: type_name::<R>(),
+                location: Location::caller(),
+            },
+        )?;
 
         Ok(Some(resource))
     }
@@ -57,7 +55,7 @@ impl ResourceRegistry {
             return Ok(None);
         };
 
-        let resource = resource.as_any_mut().downcast_mut::<R>().ok_or(
+        let resource = resource.as_mut().as_any_mut().downcast_mut::<R>().ok_or(
             ResourceRegistryError::TypeMismatch {
                 resource: type_name::<R>(),
                 location: Location::caller(),

@@ -118,7 +118,7 @@ impl Scene {
 }
 
 impl Scene {
-    pub fn res_insert<R: Resource>(&self, resource: R) -> Result<Option<R>, SceneError> {
+    pub fn insert_res<R: Resource>(&self, resource: R) -> Result<Option<R>, SceneError> {
         Ok(self.cell.insert_res(resource)?)
     }
 
@@ -126,7 +126,7 @@ impl Scene {
         self.cell.get_res::<R>()
     }
 
-    pub fn get_res_mut<R: Resource>(&mut self) -> Result<Option<&mut R>, ResourceRegistryError> {
+    pub fn get_res_mut<R: Resource>(&self) -> Result<Option<&mut R>, ResourceRegistryError> {
         self.cell.get_res_mut::<R>()
     }
 
