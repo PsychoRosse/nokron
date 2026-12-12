@@ -15,7 +15,7 @@ impl EventRegistry {
     #[track_caller]
     pub fn update(&self) -> Result<(), EventRegistryError> {
         for storage in self.storages.values() {
-            storage.update()?;
+            storage.update();
         }
 
         Ok(())

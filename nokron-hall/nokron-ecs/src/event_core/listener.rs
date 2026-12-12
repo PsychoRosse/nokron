@@ -1,12 +1,13 @@
 use crate::{Event, Scene, SystemParam, SystemParamError};
 
-use std::{any::type_name, cell::Ref, panic::Location, slice::Iter};
+use std::{any::type_name, panic::Location, slice::Iter};
 
 pub struct Listener<'w, E: Event> {
-    events: Ref<'w, [E]>,
+    events: &'w [E],
 }
+
 impl<'w, E: Event> Listener<'w, E> {
-    pub(crate) fn new(events: Ref<'w, [E]>) -> Self {
+    pub(crate) fn new(events: &'w [E]) -> Self {
         Self { events }
     }
 }
@@ -43,8 +44,8 @@ impl<E: Event> SystemParam for Listener<'_, E> {
                 location,
             })?;
 
-        let events = buffer.iter()?;
+        let events = buffer.iter();
 
-        Ok(Listener::new(events))
+        Ok(Listener::new(events.as_slice()))
     }
 }

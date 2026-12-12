@@ -1,4 +1,4 @@
-use crate::{Event, EventBuffer, EventBufferError, Scene, SystemParam, SystemParamError};
+use crate::{Event, EventBuffer, Scene, SystemParam, SystemParamError};
 
 use std::panic::Location;
 
@@ -13,8 +13,8 @@ impl<'w, E: Event> Speaker<'w, E> {
 }
 
 impl<E: Event> Speaker<'_, E> {
-    pub fn send(&self, event: E) -> Result<(), EventBufferError> {
-        self.buffer.send(event)
+    pub fn send(&self, event: E) {
+        self.buffer.send(event);
     }
 }
 

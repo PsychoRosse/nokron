@@ -1,4 +1,4 @@
-use crate::{ComponentRegistryError, EventBufferError, EventRegistryError, ResourceRegistryError};
+use crate::{ComponentRegistryError, EventRegistryError, ResourceRegistryError};
 
 use {std::panic::Location, thiserror::Error};
 
@@ -21,9 +21,6 @@ pub enum SystemParamError {
 
     #[error(transparent)]
     Resource(#[from] ResourceRegistryError),
-
-    #[error(transparent)]
-    EventBuffer(#[from] EventBufferError),
 
     #[error(transparent)]
     EventRegistry(#[from] EventRegistryError),
