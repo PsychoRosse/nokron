@@ -1,4 +1,4 @@
-use crate::{Event, EventBuffer, Scene, SystemParam, SystemParamError};
+use crate::{Event, EventBuffer, Scene, SystemParam, SystemParamError, UnsafeScene};
 
 use std::panic::Location;
 
@@ -26,14 +26,12 @@ impl<E: Event> SystemParam for Speaker<'_, E> {
     }
 
     #[track_caller]
-    fn fetch(scene: &Scene) -> Result<Self::Item<'_>, SystemParamError> {
-        let location = Location::caller();
-
+    fn fetch<'w>(scene: UnsafeScene<'w>) -> Result<Speaker<'w, E>, SystemParamError> {
         let buffer = scene
-            .get_event_mut::<E>()?
+            .get_event_mut::<E>()
             .ok_or(SystemParamError::EventNotRegistered {
                 event: std::any::type_name::<E>(),
-                location,
+                location: Location::caller(),
             })?;
 
         Ok(Speaker::new(buffer))

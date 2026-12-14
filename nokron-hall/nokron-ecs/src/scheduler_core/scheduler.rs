@@ -42,6 +42,7 @@ impl Scheduler {
         };
 
         let stages = unsafe { &mut *self.stages.get() };
+
         stages[index].run(scene)?;
 
         self.startup_run.set(true);

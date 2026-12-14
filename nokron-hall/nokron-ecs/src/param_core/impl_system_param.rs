@@ -1,6 +1,6 @@
 #![allow(non_snake_case)]
 
-use crate::{Scene, SystemParam, SystemParamError};
+use crate::{Scene, SystemParam, SystemParamError, UnsafeScene};
 
 macro_rules! impl_system_param {
     ($($param:ident),+ $(,)?) => {
@@ -19,7 +19,7 @@ macro_rules! impl_system_param {
             }
 
              #[track_caller]
-            fn fetch(scene: &Scene) -> Result<Self::Item<'_>, SystemParamError> {
+            fn fetch<'w>(scene: UnsafeScene<'w>) -> Result<Self::Item<'w>, SystemParamError> {
                 Ok((
                     $(<$param as SystemParam>::fetch(scene)?,)+
                 ))

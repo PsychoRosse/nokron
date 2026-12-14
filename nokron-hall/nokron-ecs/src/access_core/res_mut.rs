@@ -1,4 +1,4 @@
-use crate::{Resource, Scene, SystemParam, SystemParamError};
+use crate::{Resource, SystemParam, SystemParamError, UnsafeScene};
 
 use std::{
     any::type_name,
@@ -34,9 +34,9 @@ impl<R: Resource> SystemParam for ResMut<'_, R> {
     type Item<'w> = ResMut<'w, R>;
 
     #[track_caller]
-    fn fetch(scene: &Scene) -> Result<Self::Item<'_>, SystemParamError> {
+    fn fetch<'w>(scene: UnsafeScene<'w>) -> Result<ResMut<'w, R>, SystemParamError> {
         let value = scene
-            .get_res_mut::<R>()?
+            .get_res_mut::<R>()
             .ok_or(SystemParamError::ResourceNotFound {
                 resource: type_name::<R>(),
                 location: Location::caller(),

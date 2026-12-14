@@ -1,4 +1,6 @@
-use crate::{Component, Entity, JoinAccess, Scene, SparseSet, SystemParam, SystemParamError};
+use crate::{
+    Component, Entity, JoinAccess, Scene, SparseSet, SystemParam, SystemParamError, UnsafeScene,
+};
 
 use std::ptr::from_mut;
 
@@ -54,8 +56,12 @@ impl<C: Component> SystemParam for FindMut<'_, C> {
     }
 
     #[track_caller]
-    fn fetch(scene: &Scene) -> Result<Self::Item<'_>, SystemParamError> {
-        Ok(FindMut::new(scene.find_component_mut::<C>()?))
+    fn fetch<'w>(scene: UnsafeScene<'w>) -> Result<FindMut<'w, C>, SystemParamError> {
+        let storage = scene
+            .find_component_mut::<C>()
+            .expect("component storage not registered");
+
+        Ok(FindMut::new(storage))
     }
 }
 

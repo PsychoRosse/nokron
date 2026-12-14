@@ -1,4 +1,6 @@
-use crate::{Component, Entity, JoinAccess, Scene, SparseSet, SystemParam, SystemParamError};
+use crate::{
+    Component, Entity, JoinAccess, Scene, SparseSet, SystemParam, SystemParamError, UnsafeScene,
+};
 
 use std::ptr::from_ref;
 
@@ -46,8 +48,12 @@ impl<C: Component> SystemParam for Find<'_, C> {
     }
 
     #[track_caller]
-    fn fetch(scene: &Scene) -> Result<Self::Item<'_>, SystemParamError> {
-        Ok(Find::new(scene.find_component::<C>()?))
+    fn fetch<'w>(scene: UnsafeScene<'w>) -> Result<Find<'w, C>, SystemParamError> {
+        let storage = scene
+            .find_component::<C>()
+            .expect("component storage not registered");
+
+        Ok(Find::new(storage))
     }
 }
 

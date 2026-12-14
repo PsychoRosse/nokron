@@ -1,4 +1,4 @@
-use crate::{Scene, System, SystemParamError};
+use crate::{System, SystemParamError, UnsafeScene};
 
 #[derive(Default)]
 pub struct Stage {
@@ -11,7 +11,7 @@ impl Stage {
         self
     }
 
-    pub fn run(&mut self, scene: &Scene) -> Result<(), SystemParamError> {
+    pub fn run(&mut self, scene: UnsafeScene) -> Result<(), SystemParamError> {
         for system in &mut self.systems {
             system.run(scene)?;
         }

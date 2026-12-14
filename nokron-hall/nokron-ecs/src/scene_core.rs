@@ -1,5 +1,5 @@
 mod scene;
-mod unsafe_scene;
 mod scene_error;
+mod unsafe_scene;
 
-pub use {scene::Scene, unsafe_scene::SceneCell, scene_error::SceneError};
+pub use {scene::Scene, scene_error::SceneError, unsafe_scene::UnsafeScene};

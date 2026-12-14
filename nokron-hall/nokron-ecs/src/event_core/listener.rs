@@ -1,4 +1,4 @@
-use crate::{Event, Scene, SystemParam, SystemParamError};
+use crate::{Event, Scene, SystemParam, SystemParamError, UnsafeScene};
 
 use std::{any::type_name, panic::Location, slice::Iter};
 
@@ -34,14 +34,12 @@ impl<E: Event> SystemParam for Listener<'_, E> {
     }
 
     #[track_caller]
-    fn fetch(scene: &Scene) -> Result<Self::Item<'_>, SystemParamError> {
-        let location = Location::caller();
-
+    fn fetch<'w>(scene: UnsafeScene<'w>) -> Result<Listener<'w, E>, SystemParamError> {
         let buffer = scene
-            .get_event::<E>()?
+            .get_event::<E>()
             .ok_or(SystemParamError::EventNotRegistered {
                 event: type_name::<E>(),
-                location,
+                location: Location::caller(),
             })?;
 
         let events = buffer.iter();

@@ -1,4 +1,4 @@
-use crate::{Resource, Scene, SystemParam, SystemParamError};
+use crate::{Resource, SystemParam, SystemParamError, UnsafeScene};
 
 use std::{any::type_name, ops::Deref, panic::Location};
 
@@ -24,9 +24,9 @@ impl<R: Resource> SystemParam for Res<'_, R> {
     type Item<'w> = Res<'w, R>;
 
     #[track_caller]
-    fn fetch(scene: &Scene) -> Result<Self::Item<'_>, SystemParamError> {
+    fn fetch<'w>(scene: UnsafeScene<'w>) -> Result<Res<'w, R>, SystemParamError> {
         let value = scene
-            .get_res::<R>()?
+            .get_res::<R>()
             .ok_or(SystemParamError::ResourceNotFound {
                 resource: type_name::<R>(),
                 location: Location::caller(),
