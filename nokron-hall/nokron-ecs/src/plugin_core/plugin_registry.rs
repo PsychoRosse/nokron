@@ -1,4 +1,4 @@
-use crate::Plugin;
+use crate::{Plugin, Scene};
 
 use std::{any::TypeId, collections::HashSet};
 
@@ -8,6 +8,16 @@ pub struct PluginRegistry {
 }
 
 impl PluginRegistry {
+    pub fn has_plugin<P: Plugin>(&mut self, plugin: P, scene: &mut Scene) -> &mut Self {
+        if !self.register::<P>() {
+            return self;
+        }
+
+        plugin.build(scene);
+
+        self
+    }
+
     pub fn register<P: Plugin>(&mut self) -> bool {
         self.plugins.insert(TypeId::of::<P>())
     }

@@ -1,69 +1,14 @@
 use crate::{
     Component, ComponentRegistry, Entity, EntityAllocator, Event, EventBuffer, EventRegistry,
-    IntoSystem, Plugin, PluginRegistry, PostRenderStage, PostUpdateStage, PreRenderStage,
-    PreUpdateStage, RenderStage, Resource, ResourceRegistry, SceneError, Scheduler, SparseSet,
-    StageId, StageLabel, StartupStage, System, SystemParamError, UnsafeScene, UpdateStage,
+    Resource, ResourceRegistry, SceneError, SparseSet,
 };
 
 #[derive(Default)]
 pub struct Scene {
-    scheduler: Scheduler,
-    plugins: PluginRegistry,
     entities: EntityAllocator,
     components: ComponentRegistry,
     resources: ResourceRegistry,
     events: EventRegistry,
-}
-
-impl Scene {
-    pub fn has_plugin<P: Plugin>(&mut self, plugin: P) -> &mut Self {
-        if !self.plugins.register::<P>() {
-            return self;
-        }
-
-        plugin.build(self);
-
-        self
-    }
-
-    pub fn has_default_stages(&mut self) {
-        self.scheduler.has_stage(StartupStage);
-
-        self.scheduler
-            .has_stage(PreUpdateStage)
-            .has_stage(UpdateStage)
-            .has_stage(PostUpdateStage);
-
-        self.scheduler
-            .has_stage(PreRenderStage)
-            .has_stage(RenderStage)
-            .has_stage(PostRenderStage);
-    }
-
-    pub fn has_system<L, Marker, S>(&mut self, stage: StageId<L>, system: S) -> &mut Self
-    where
-        L: StageLabel,
-        S: IntoSystem<Marker>,
-    {
-        let mut system = system.into_system();
-
-        system.init(self);
-
-        self.scheduler.has_system(stage, Box::new(system));
-
-        self
-    }
-
-    pub fn startup(&self) -> Result<(), SystemParamError> {
-        self.scheduler.startup(UnsafeScene::from(self))
-    }
-
-    pub fn run(&self) -> Result<(), SceneError> {
-        self.events.update();
-        self.scheduler.run(UnsafeScene::from(self))?;
-
-        Ok(())
-    }
 }
 
 impl Scene {

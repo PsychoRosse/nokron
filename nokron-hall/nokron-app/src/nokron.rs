@@ -27,7 +27,12 @@ impl Nokron {
 
 impl Nokron {
     pub fn has_plugin<P: Plugin>(mut self, plugin: P) -> Self {
-        self.scene.has_plugin(plugin);
+        self.plugins.has_plugin(plugin, &mut self.scene);
+        self
+    }
+
+    pub fn has_default_stages(mut self) -> Self {
+        self.scheduler.has_default_stages();
         self
     }
 
@@ -71,6 +76,7 @@ impl Application for Nokron {
 
         match event {
             WindowEvent::RedrawRequested => {
+                self.scene.events_update();
                 self.scheduler.run(cell).unwrap();
             }
             WindowEvent::KeyboardInput(input) => {

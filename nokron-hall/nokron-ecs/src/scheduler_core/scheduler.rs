@@ -1,4 +1,7 @@
-use crate::{Stage, StageId, StageLabel, Startup, System, SystemParamError, UnsafeScene};
+use crate::{
+    PostRenderStage, PostUpdateStage, PreRenderStage, PreUpdateStage, RenderStage, Stage, StageId,
+    StageLabel, Startup, StartupStage, System, SystemParamError, UnsafeScene, UpdateStage,
+};
 
 use std::{any::TypeId, collections::HashMap};
 
@@ -11,6 +14,18 @@ pub struct Scheduler {
 }
 
 impl Scheduler {
+    pub fn has_default_stages(&mut self) {
+        self.has_stage(StartupStage);
+
+        self.has_stage(PreUpdateStage)
+            .has_stage(UpdateStage)
+            .has_stage(PostUpdateStage);
+
+        self.has_stage(PreRenderStage)
+            .has_stage(RenderStage)
+            .has_stage(PostRenderStage);
+    }
+
     pub fn has_stage<L: StageLabel>(&mut self, _: StageId<L>) -> &mut Self {
         self.ensure_stage::<L>();
         self
