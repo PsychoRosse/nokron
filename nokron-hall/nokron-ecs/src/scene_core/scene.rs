@@ -1,15 +1,18 @@
 use crate::{
-    Component, ComponentRegistryError, Entity, Event, EventBuffer, EventRegistryError, IntoSystem,
-    Plugin, PluginRegistry, PostRenderStage, PostUpdateStage, PreRenderStage, PreUpdateStage,
-    RenderStage, Resource, ResourceRegistryError, SceneCell, SceneError, Scheduler, SparseSet,
+    Component, ComponentRegistry, Entity, EntityAllocator, Event, EventBuffer, EventRegistry,
+    IntoSystem, Plugin, PluginRegistry, PostRenderStage, PostUpdateStage, PreRenderStage,
+    PreUpdateStage, RenderStage, Resource, ResourceRegistry, SceneError, Scheduler, SparseSet,
     StageId, StageLabel, StartupStage, System, SystemParamError, UpdateStage,
 };
 
 #[derive(Default)]
 pub struct Scene {
-    cell: SceneCell,
     scheduler: Scheduler,
     plugins: PluginRegistry,
+    entities: EntityAllocator,
+    components: ComponentRegistry,
+    resources: ResourceRegistry,
+    events: EventRegistry,
 }
 
 impl Scene {
@@ -55,103 +58,98 @@ impl Scene {
         self.scheduler.startup(self)
     }
 
-    pub fn run(&self) -> Result<(), SceneError> {
-        self.cell.events_update()?;
+    pub fn run(&mut self) -> Result<(), SceneError> {
+        self.events.update();
         self.scheduler.run(self)?;
 
         Ok(())
     }
+}
 
-    pub fn spawn(&self) -> Result<Entity, SceneError> {
-        Ok(self.cell.spawn()?)
+impl Scene {
+    pub fn spawn(&mut self) -> Result<Entity, SceneError> {
+        Ok(self.entities.spawn()?)
     }
 
-    pub fn despawn(&self, entity: Entity) -> Result<(), SceneError> {
-        self.cell.despawn(entity)?;
+    pub fn despawn(&mut self, entity: Entity) -> Result<(), SceneError> {
+        self.entities.despawn(entity)?;
+        self.components.remove_entity(entity);
 
         Ok(())
     }
 
     pub fn is_alive(&self, entity: Entity) -> bool {
-        self.cell.is_alive(entity)
+        self.entities.is_alive(entity)
     }
 
     pub fn len(&self) -> usize {
-        self.cell.len()
+        self.entities.len()
     }
 
     pub fn is_empty(&self) -> bool {
-        self.cell.is_empty()
+        self.entities.is_empty()
     }
 }
 
 impl Scene {
-    pub fn insert_component<C: Component>(
-        &self,
-        entity: Entity,
-        component: C,
-    ) -> Result<Option<C>, SceneError> {
-        if !self.cell.is_alive(entity) {
-            return Ok(None);
+    pub fn insert_component<C: Component>(&mut self, entity: Entity, component: C) -> Option<C> {
+        if !self.entities.is_alive(entity) {
+            return None;
         }
 
-        Ok(self.cell.insert_component(entity, component)?)
+        self.components.insert(entity, component)
     }
 
-    pub fn remove_component<C: Component>(&self, entity: Entity) -> Result<Option<C>, SceneError> {
-        Ok(self.cell.remove_component::<C>(entity)?)
+    pub fn remove_component<C: Component>(&mut self, entity: Entity) -> Option<C> {
+        self.components.remove::<C>(entity)
     }
 
-    pub fn register_component<C: Component>(&self) {
-        self.cell.register_component::<C>();
+    pub fn register_component<C: Component>(&mut self) {
+        self.components.register::<C>();
     }
 
-    pub fn find_component<C: Component>(&self) -> Result<&SparseSet<C>, ComponentRegistryError> {
-        self.cell.find_component::<C>()
+    pub fn find_component<C: Component>(&self) -> Option<&SparseSet<C>> {
+        self.components.find::<C>()
     }
 
-    pub fn find_component_mut<C: Component>(
-        &self,
-    ) -> Result<&mut SparseSet<C>, ComponentRegistryError> {
-        self.cell.find_component_mut::<C>()
+    pub fn find_component_mut<C: Component>(&mut self) -> Option<&mut SparseSet<C>> {
+        self.components.find_mut::<C>()
     }
 }
 
 impl Scene {
-    pub fn insert_res<R: Resource>(&self, resource: R) -> Result<Option<R>, SceneError> {
-        Ok(self.cell.insert_res(resource)?)
+    pub fn insert_res<R: Resource>(&mut self, resource: R) -> Option<R> {
+        self.resources.insert(resource)
     }
 
-    pub fn get_res<R: Resource>(&self) -> Result<Option<&R>, ResourceRegistryError> {
-        self.cell.get_res::<R>()
+    pub fn get_res<R: Resource>(&self) -> Option<&R> {
+        self.resources.get::<R>()
     }
 
-    pub fn get_res_mut<R: Resource>(&self) -> Result<Option<&mut R>, ResourceRegistryError> {
-        self.cell.get_res_mut::<R>()
+    pub fn get_res_mut<R: Resource>(&mut self) -> Option<&mut R> {
+        self.resources.get_mut::<R>()
     }
 
-    pub fn remove_res<R: Resource>(&self) -> Result<Option<R>, SceneError> {
-        Ok(self.cell.remove_res::<R>()?)
+    pub fn remove_res<R: Resource>(&mut self) -> Option<R> {
+        self.resources.remove::<R>()
     }
 }
 
 impl Scene {
-    pub fn register_event<E: Event>(&self) -> &Self {
-        self.cell.register_event::<E>();
+    pub fn register_event<E: Event>(&mut self) -> &mut Self {
+        self.events.register::<E>();
         self
     }
 
-    pub fn get_event<E: Event>(&self) -> Result<Option<&EventBuffer<E>>, EventRegistryError> {
-        self.cell.get_event::<E>()
+    pub fn get_event<E: Event>(&self) -> Option<&EventBuffer<E>> {
+        self.events.get::<E>()
     }
 
-    pub fn get_event_mut<E: Event>(
-        &self,
-    ) -> Result<Option<&mut EventBuffer<E>>, EventRegistryError> {
-        self.cell.get_event_mut::<E>()
+    pub fn get_event_mut<E: Event>(&mut self) -> Option<&mut EventBuffer<E>> {
+        self.events.get_mut::<E>()
     }
 
-    pub fn get_mut_event_now<E: Event>(&mut self) -> Option<&EventBuffer<E>> {
-        self.cell.get_mut_event_now::<E>()
+    pub fn events_update(&mut self) {
+        self.events.update();
     }
 }
