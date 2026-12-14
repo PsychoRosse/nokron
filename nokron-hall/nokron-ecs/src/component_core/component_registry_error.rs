@@ -9,7 +9,6 @@ pub enum ComponentRegistryError {
         component: &'static str,
         location: &'static Location<'static>,
     },
-
     #[error("Component storage type mismatch for `{component}` at {location}")]
     TypeMismatch {
         component: &'static str,

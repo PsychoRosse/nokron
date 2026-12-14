@@ -1,7 +1,7 @@
 use std::any::Any;
 
-pub trait EventStorage: Any {
+pub trait EventStorage: Any + Send + Sync {
     fn as_any(&self) -> &dyn Any;
 
-    fn update(&self);
+    fn update(&mut self);
 }

@@ -3,17 +3,17 @@ use crate::{Event, EventBuffer, Scene, SystemParam, SystemParamError};
 use std::panic::Location;
 
 pub struct Speaker<'w, E: Event> {
-    buffer: &'w EventBuffer<E>,
+    buffer: &'w mut EventBuffer<E>,
 }
 
 impl<'w, E: Event> Speaker<'w, E> {
-    pub(crate) fn new(buffer: &'w EventBuffer<E>) -> Self {
+    pub(crate) fn new(buffer: &'w mut EventBuffer<E>) -> Self {
         Self { buffer }
     }
 }
 
 impl<E: Event> Speaker<'_, E> {
-    pub fn send(&self, event: E) {
+    pub fn send(&mut self, event: E) {
         self.buffer.send(event);
     }
 }

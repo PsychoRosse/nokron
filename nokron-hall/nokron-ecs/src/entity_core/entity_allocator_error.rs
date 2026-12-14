@@ -6,7 +6,6 @@ pub enum EntityAllocatorError {
     CapacityExhausted {
         location: &'static Location<'static>,
     },
-
     #[error("Entity {entity:?} is not alive at {location}")]
     EntityNotAlive {
         entity: Entity,

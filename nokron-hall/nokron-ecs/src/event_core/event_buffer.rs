@@ -1,38 +1,36 @@
 use crate::{Event, EventStorage};
 
-use std::{any::Any, cell::UnsafeCell, mem::swap};
+use std::{any::Any, mem::swap, slice::Iter};
 
 pub struct EventBuffer<E: Event> {
-    current: UnsafeCell<Vec<E>>,
-    previous: UnsafeCell<Vec<E>>,
+    current: Vec<E>,
+    previous: Vec<E>,
 }
 
 impl<E: Event> Default for EventBuffer<E> {
     fn default() -> Self {
         Self {
-            current: UnsafeCell::new(Vec::new()),
-            previous: UnsafeCell::new(Vec::new()),
+            current: Vec::new(),
+            previous: Vec::new(),
         }
     }
 }
 
 impl<E: Event> EventBuffer<E> {
-    pub fn send(&self, event: E) {
-        unsafe {
-            (*self.current.get()).push(event);
-        }
+    pub fn send(&mut self, event: E) {
+        self.current.push(event);
     }
 
-    pub fn iter(&self) -> std::slice::Iter<'_, E> {
-        unsafe { (&*self.previous.get()).iter() }
+    pub fn iter(&self) -> Iter<'_, E> {
+        self.previous.iter()
     }
 
     pub fn len(&self) -> usize {
-        unsafe { (&*self.previous.get()).len() }
+        self.previous.len()
     }
 
     pub fn is_empty(&self) -> bool {
-        unsafe { (&*self.previous.get()).is_empty() }
+        self.previous.is_empty()
     }
 }
 
@@ -41,13 +39,8 @@ impl<E: Event> EventStorage for EventBuffer<E> {
         self
     }
 
-    fn update(&self) {
-        unsafe {
-            let current = &mut *self.current.get();
-            let previous = &mut *self.previous.get();
-
-            swap(current, previous);
-            current.clear();
-        }
+    fn update(&mut self) {
+        swap(&mut self.current, &mut self.previous);
+        self.current.clear();
     }
 }

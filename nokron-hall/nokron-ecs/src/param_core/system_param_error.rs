@@ -9,19 +9,15 @@ pub enum SystemParamError {
         resource: &'static str,
         location: &'static Location<'static>,
     },
-
     #[error("Event `{event}` is not registered at {location}")]
     EventNotRegistered {
         event: &'static str,
         location: &'static Location<'static>,
     },
-
     #[error(transparent)]
     Component(#[from] ComponentRegistryError),
-
     #[error(transparent)]
     Resource(#[from] ResourceRegistryError),
-
     #[error(transparent)]
     EventRegistry(#[from] EventRegistryError),
 }

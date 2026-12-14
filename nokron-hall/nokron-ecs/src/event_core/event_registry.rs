@@ -13,8 +13,8 @@ pub struct EventRegistry {
 
 impl EventRegistry {
     #[track_caller]
-    pub fn update(&self) -> Result<(), EventRegistryError> {
-        for storage in self.storages.values() {
+    pub fn update(&mut self) -> Result<(), EventRegistryError> {
+        for storage in self.storages.values_mut() {
             storage.update();
         }
 
