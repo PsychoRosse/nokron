@@ -151,7 +151,7 @@ impl Scene {
         self.cell.get_event_mut::<E>()
     }
 
-    pub fn get_event_now<E: Event>(&self) -> Option<&EventBuffer<E>> {
-        self.cell.get_event_now::<E>()
+    pub fn get_mut_event_now<E: Event>(&mut self) -> Option<&EventBuffer<E>> {
+        self.cell.get_mut_event_now::<E>()
     }
 }

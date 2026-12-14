@@ -112,10 +112,6 @@ impl SceneCell {
         unsafe { (*self.events.get()).get_mut::<E>() }
     }
 
-    pub fn get_event_now<E: Event>(&self) -> Option<&EventBuffer<E>> {
-        unsafe { (*self.events.get()).get::<E>().unwrap() }
-    }
-
     pub fn events_update(&self) -> Result<(), EventRegistryError> {
         unsafe { (*self.events.get()).update() }
     }

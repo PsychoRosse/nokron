@@ -1,10 +1,6 @@
-use crate::{Component, ComponentRegistryError, ComponentStorage, Entity, SparseSet};
+use crate::{Component, ComponentStorage, Entity, SparseSet};
 
-use std::{
-    any::{TypeId, type_name},
-    collections::HashMap,
-    panic::Location,
-};
+use std::{any::TypeId, collections::HashMap};
 
 #[derive(Default)]
 pub struct ComponentRegistry {
@@ -12,118 +8,73 @@ pub struct ComponentRegistry {
 }
 
 impl ComponentRegistry {
-    #[track_caller]
-    pub fn insert<C: Component>(
-        &mut self,
-        entity: Entity,
-        component: C,
-    ) -> Result<Option<C>, ComponentRegistryError> {
+    pub fn insert<C: Component>(&mut self, entity: Entity, component: C) -> Option<C> {
         let storage = self
             .storage_mut_or_insert::<C>()
             .as_mut()
             .as_any_mut()
             .downcast_mut::<SparseSet<C>>()
-            .ok_or(ComponentRegistryError::TypeMismatch {
-                component: type_name::<C>(),
-                location: Location::caller(),
-            })?;
+            .expect("Сomponent storage type mismatch");
 
-        Ok(storage.insert(entity, component))
+        storage.insert(entity, component)
     }
 
-    #[track_caller]
-    pub fn get<C: Component>(&self, entity: Entity) -> Result<Option<&C>, ComponentRegistryError> {
-        let Some(storage) = self.storages.get(&TypeId::of::<C>()) else {
-            return Ok(None);
-        };
+    pub fn get<C: Component>(&self, entity: Entity) -> Option<&C> {
+        let storage = self.storages.get(&TypeId::of::<C>())?;
 
-        let storage = storage.as_any().downcast_ref::<SparseSet<C>>().ok_or(
-            ComponentRegistryError::TypeMismatch {
-                component: type_name::<C>(),
-                location: Location::caller(),
-            },
-        )?;
+        let storage = storage
+            .as_any()
+            .downcast_ref::<SparseSet<C>>()
+            .expect("Сomponent storage type mismatch");
 
-        Ok(storage.get(entity))
+        storage.get(entity)
     }
 
-    #[track_caller]
-    pub fn get_mut<C: Component>(
-        &mut self,
-        entity: Entity,
-    ) -> Result<Option<&mut C>, ComponentRegistryError> {
-        let Some(storage) = self.storages.get_mut(&TypeId::of::<C>()) else {
-            return Ok(None);
-        };
+    pub fn get_mut<C: Component>(&mut self, entity: Entity) -> Option<&mut C> {
+        let storage = self.storages.get_mut(&TypeId::of::<C>())?;
 
         let storage = storage
             .as_mut()
             .as_any_mut()
             .downcast_mut::<SparseSet<C>>()
-            .ok_or(ComponentRegistryError::TypeMismatch {
-                component: type_name::<C>(),
-                location: Location::caller(),
-            })?;
+            .expect("Сomponent storage type mismatch");
 
-        Ok(storage.get_mut(entity))
+        storage.get_mut(entity)
     }
 
-    #[track_caller]
-    pub fn find<C: Component>(&self) -> Result<&SparseSet<C>, ComponentRegistryError> {
-        let storage =
-            self.storages
-                .get(&TypeId::of::<C>())
-                .ok_or(ComponentRegistryError::NotRegistered {
-                    component: type_name::<C>(),
-                    location: Location::caller(),
-                })?;
+    pub fn find<C: Component>(&self) -> Option<&SparseSet<C>> {
+        let storage = self.storages.get(&TypeId::of::<C>())?;
 
-        storage.as_any().downcast_ref::<SparseSet<C>>().ok_or(
-            ComponentRegistryError::TypeMismatch {
-                component: type_name::<C>(),
-                location: Location::caller(),
-            },
+        Some(
+            storage
+                .as_any()
+                .downcast_ref::<SparseSet<C>>()
+                .expect("Component storage type mismatch"),
         )
     }
 
-    #[track_caller]
-    pub fn find_mut<C: Component>(&mut self) -> Result<&mut SparseSet<C>, ComponentRegistryError> {
-        let storage = self.storages.get_mut(&TypeId::of::<C>()).ok_or(
-            ComponentRegistryError::NotRegistered {
-                component: type_name::<C>(),
-                location: Location::caller(),
-            },
-        )?;
+    pub fn find_mut<C: Component>(&mut self) -> Option<&mut SparseSet<C>> {
+        let storage = self.storages.get_mut(&TypeId::of::<C>())?;
 
-        storage
-            .as_mut()
-            .as_any_mut()
-            .downcast_mut::<SparseSet<C>>()
-            .ok_or(ComponentRegistryError::TypeMismatch {
-                component: type_name::<C>(),
-                location: Location::caller(),
-            })
+        Some(
+            storage
+                .as_mut()
+                .as_any_mut()
+                .downcast_mut::<SparseSet<C>>()
+                .expect("Component storage type mismatch"),
+        )
     }
 
-    #[track_caller]
-    pub fn remove<C: Component>(
-        &mut self,
-        entity: Entity,
-    ) -> Result<Option<C>, ComponentRegistryError> {
-        let Some(storage) = self.storages.get_mut(&TypeId::of::<C>()) else {
-            return Ok(None);
-        };
+    pub fn remove<C: Component>(&mut self, entity: Entity) -> Option<C> {
+        let storage = self.storages.get_mut(&TypeId::of::<C>())?;
 
         let storage = storage
             .as_mut()
             .as_any_mut()
             .downcast_mut::<SparseSet<C>>()
-            .ok_or(ComponentRegistryError::TypeMismatch {
-                component: type_name::<C>(),
-                location: Location::caller(),
-            })?;
+            .expect("Component storage type mismatch");
 
-        Ok(storage.remove(entity))
+        storage.remove(entity)
     }
 
     pub fn remove_entity(&mut self, entity: Entity) -> bool {
@@ -136,8 +87,8 @@ impl ComponentRegistry {
         removed
     }
 
-    pub fn contains<C: Component>(&self, entity: Entity) -> Result<bool, ComponentRegistryError> {
-        Ok(self.get::<C>(entity)?.is_some())
+    pub fn contains<C: Component>(&self, entity: Entity) -> bool {
+        self.get::<C>(entity).is_some()
     }
 
     pub fn register<C: Component>(&mut self) -> &mut Self {

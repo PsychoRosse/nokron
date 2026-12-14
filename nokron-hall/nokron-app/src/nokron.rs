@@ -69,12 +69,12 @@ impl Application for Nokron {
             }
             WindowEvent::KeyboardInput(input) => {
                 self.scene
-                    .get_event_now::<KeyboardEvent>()
+                    .get_mut_event_now::<KeyboardEvent>()
                     .map(|event| event.send(input));
             }
             WindowEvent::SurfaceResized(size) => {
                 self.scene
-                    .get_event_now::<WindowResizedEvent>()
+                    .get_mut_event_now::<WindowResizedEvent>()
                     .map(|event| event.send(size));
             }
             _ => {}
