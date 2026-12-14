@@ -4,13 +4,15 @@ use window::{
 };
 
 use {
-    ecs::{IntoSystem, Plugin, Scene, StageId, StageLabel},
+    ecs::{IntoSystem, Plugin, PluginRegistry, Scene, Scheduler, StageId, StageLabel, UnsafeScene},
     graphics::RawOrchestrator,
 };
 
 #[derive(Default)]
 pub struct Nokron {
     scene: Scene,
+    scheduler: Scheduler,
+    plugins: PluginRegistry,
 }
 
 impl Nokron {
@@ -56,16 +58,20 @@ impl Application for Nokron {
         orchestrator.resize(window.size());
 
         self.scene.insert_res(orchestrator).unwrap_or_default();
-        self.scene.startup().unwrap_or_default();
+
+        self.scheduler
+            .startup(UnsafeScene::from(&mut self.scene))
+            .unwrap_or_default();
 
         Ok(())
     }
 
-    #[inline]
     fn event(&mut self, event: WindowEvent, _: WindowId) -> Result<(), ApplicationError> {
+        let cell = UnsafeScene::from(&mut self.scene);
+
         match event {
             WindowEvent::RedrawRequested => {
-                self.scene.run().unwrap();
+                self.scheduler.run(cell).unwrap();
             }
             WindowEvent::KeyboardInput(input) => {
                 self.scene

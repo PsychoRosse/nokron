@@ -1,17 +1,13 @@
-use crate::{Scene, Stage, StageId, StageLabel, Startup, System, SystemParamError};
+use crate::{Stage, StageId, StageLabel, Startup, System, SystemParamError, UnsafeScene};
 
-use std::{
-    any::TypeId,
-    cell::{Cell, UnsafeCell},
-    collections::HashMap,
-};
+use std::{any::TypeId, collections::HashMap};
 
 #[derive(Default)]
 pub struct Scheduler {
-    stages: UnsafeCell<Vec<Stage>>,
+    stages: Vec<Stage>,
     indices: HashMap<TypeId, usize>,
     startup_index: Option<usize>,
-    startup_run: Cell<bool>,
+    startup_run: bool,
 }
 
 impl Scheduler {
@@ -27,13 +23,13 @@ impl Scheduler {
     ) -> &mut Self {
         let index = self.ensure_stage::<L>();
 
-        self.stages.get_mut()[index].add_system(system);
+        self.stages[index].add_system(system);
 
         self
     }
 
-    pub fn startup(&self, scene: &Scene) -> Result<(), SystemParamError> {
-        if self.startup_run.get() {
+    pub fn startup(&mut self, scene: UnsafeScene) -> Result<(), SystemParamError> {
+        if self.startup_run {
             return Ok(());
         }
 
@@ -41,19 +37,15 @@ impl Scheduler {
             return Ok(());
         };
 
-        let stages = unsafe { &mut *self.stages.get() };
+        self.stages[index].run(scene)?;
 
-        stages[index].run(scene)?;
-
-        self.startup_run.set(true);
+        self.startup_run = true;
 
         Ok(())
     }
 
-    pub fn run(&self, scene: &Scene) -> Result<(), SystemParamError> {
-        let stages = unsafe { &mut *self.stages.get() };
-
-        for (index, stage) in stages.iter_mut().enumerate() {
+    pub fn run(&mut self, scene: UnsafeScene) -> Result<(), SystemParamError> {
+        for (index, stage) in self.stages.iter_mut().enumerate() {
             if Some(index) == self.startup_index {
                 continue;
             }
@@ -68,10 +60,9 @@ impl Scheduler {
         let type_id = TypeId::of::<L>();
 
         *self.indices.entry(type_id).or_insert_with(|| {
-            let stages = self.stages.get_mut();
-            let index = stages.len();
+            let index = self.stages.len();
 
-            stages.push(Stage::default());
+            self.stages.push(Stage::default());
 
             if type_id == TypeId::of::<Startup>() {
                 self.startup_index = Some(index);

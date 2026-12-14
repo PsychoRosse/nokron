@@ -2,7 +2,7 @@ use crate::{
     Component, ComponentRegistry, Entity, EntityAllocator, Event, EventBuffer, EventRegistry,
     IntoSystem, Plugin, PluginRegistry, PostRenderStage, PostUpdateStage, PreRenderStage,
     PreUpdateStage, RenderStage, Resource, ResourceRegistry, SceneError, Scheduler, SparseSet,
-    StageId, StageLabel, StartupStage, System, SystemParamError, UpdateStage,
+    StageId, StageLabel, StartupStage, System, SystemParamError, UnsafeScene, UpdateStage,
 };
 
 #[derive(Default)]
@@ -54,13 +54,13 @@ impl Scene {
         self
     }
 
-    pub fn startup(&mut self) -> Result<(), SystemParamError> {
-        self.scheduler.startup(self)
+    pub fn startup(&self) -> Result<(), SystemParamError> {
+        self.scheduler.startup(UnsafeScene::from(self))
     }
 
-    pub fn run(&mut self) -> Result<(), SceneError> {
+    pub fn run(&self) -> Result<(), SceneError> {
         self.events.update();
-        self.scheduler.run(self)?;
+        self.scheduler.run(UnsafeScene::from(self))?;
 
         Ok(())
     }
