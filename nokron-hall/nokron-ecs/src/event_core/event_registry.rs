@@ -1,4 +1,4 @@
-use crate::{Event, EventBuffer, EventRegistryError, EventStorage};
+use crate::{Event, EventBuffer, EventRegistryError, EventStorage, Resource};
 
 use std::{
     any::{TypeId, type_name},
@@ -39,6 +39,23 @@ impl EventRegistry {
                 location: Location::caller(),
             },
         )?;
+
+        Ok(Some(storage))
+    }
+
+    #[track_caller]
+    pub fn get_mut<E: Event>(&mut self) -> Result<Option<&mut EventBuffer<E>>, EventRegistryError> {
+        let Some(storage) = self.storages.get_mut(&TypeId::of::<E>()) else {
+            return Ok(None);
+        };
+
+        let storage = storage
+            .as_any_mut()
+            .downcast_mut::<EventBuffer<E>>()
+            .ok_or(EventRegistryError::TypeMismatch {
+                event: type_name::<E>(),
+                location: Location::caller(),
+            })?;
 
         Ok(Some(storage))
     }

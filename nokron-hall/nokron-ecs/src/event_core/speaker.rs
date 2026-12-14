@@ -30,7 +30,7 @@ impl<E: Event> SystemParam for Speaker<'_, E> {
         let location = Location::caller();
 
         let buffer = scene
-            .get_event::<E>()?
+            .get_event_mut::<E>()?
             .ok_or(SystemParamError::EventNotRegistered {
                 event: std::any::type_name::<E>(),
                 location,

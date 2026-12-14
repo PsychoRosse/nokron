@@ -7,7 +7,6 @@ pub struct EventBuffer<E: Event> {
     previous: Vec<E>,
 }
 
-
 impl<E: Event> Default for EventBuffer<E> {
     fn default() -> Self {
         Self {
@@ -37,6 +36,10 @@ impl<E: Event> EventBuffer<E> {
 
 impl<E: Event> EventStorage for EventBuffer<E> {
     fn as_any(&self) -> &dyn Any {
+        self
+    }
+
+    fn as_sny_mut(&mut self) -> &mut dyn Any {
         self
     }
 

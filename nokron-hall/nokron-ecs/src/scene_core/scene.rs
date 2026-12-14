@@ -145,6 +145,12 @@ impl Scene {
         self.cell.get_event::<E>()
     }
 
+    pub fn get_event_mut<E: Event>(
+        &self,
+    ) -> Result<Option<&mut EventBuffer<E>>, EventRegistryError> {
+        self.cell.get_event_mut::<E>()
+    }
+
     pub fn get_event_now<E: Event>(&self) -> Option<&EventBuffer<E>> {
         self.cell.get_event_now::<E>()
     }
