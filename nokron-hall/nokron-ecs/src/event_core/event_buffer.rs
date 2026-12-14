@@ -7,6 +7,7 @@ pub struct EventBuffer<E: Event> {
     previous: Vec<E>,
 }
 
+
 impl<E: Event> Default for EventBuffer<E> {
     fn default() -> Self {
         Self {
