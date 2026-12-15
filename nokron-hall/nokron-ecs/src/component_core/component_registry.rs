@@ -9,62 +9,52 @@ pub struct ComponentRegistry {
 
 impl ComponentRegistry {
     pub fn insert<C: Component>(&mut self, entity: Entity, component: C) -> Option<C> {
-        let storage = self
-            .storage_mut_or_insert::<C>()
+        self.storage_mut_or_insert::<C>()
             .as_mut()
             .as_any_mut()
-            .downcast_mut::<SparseSet<C>>()?;
-
-        storage.insert(entity, component)
+            .downcast_mut::<SparseSet<C>>()?
+            .insert(entity, component)
     }
 
     pub fn get<C: Component>(&self, entity: Entity) -> Option<&C> {
-        let storage = self
-            .storages
+        self.storages
             .get(&TypeId::of::<C>())?
             .as_any()
-            .downcast_ref::<SparseSet<C>>()?;
-
-        storage.get(entity)
+            .downcast_ref::<SparseSet<C>>()?
+            .get(entity)
     }
 
     pub fn get_mut<C: Component>(&mut self, entity: Entity) -> Option<&mut C> {
-        let storage = self
-            .storages
+        self.storages
             .get_mut(&TypeId::of::<C>())?
             .as_mut()
             .as_any_mut()
-            .downcast_mut::<SparseSet<C>>()?;
-
-        storage.get_mut(entity)
+            .downcast_mut::<SparseSet<C>>()?
+            .get_mut(entity)
     }
 
     pub fn find<C: Component>(&self) -> Option<&SparseSet<C>> {
-        let storage = self.storages.get(&TypeId::of::<C>())?;
-
-        Some(storage.as_any().downcast_ref::<SparseSet<C>>()?)
+        self.storages
+            .get(&TypeId::of::<C>())?
+            .as_any()
+            .downcast_ref::<SparseSet<C>>()
     }
 
     pub fn find_mut<C: Component>(&mut self) -> Option<&mut SparseSet<C>> {
-        let storage = self.storages.get_mut(&TypeId::of::<C>())?;
-
-        Some(
-            storage
-                .as_mut()
-                .as_any_mut()
-                .downcast_mut::<SparseSet<C>>()?,
-        )
+        self.storages
+            .get_mut(&TypeId::of::<C>())?
+            .as_mut()
+            .as_any_mut()
+            .downcast_mut::<SparseSet<C>>()
     }
 
     pub fn remove<C: Component>(&mut self, entity: Entity) -> Option<C> {
-        let storage = self.storages.get_mut(&TypeId::of::<C>())?;
-
-        let storage = storage
+        self.storages
+            .get_mut(&TypeId::of::<C>())?
             .as_mut()
             .as_any_mut()
-            .downcast_mut::<SparseSet<C>>()?;
-
-        storage.remove(entity)
+            .downcast_mut::<SparseSet<C>>()?
+            .remove(entity)
     }
 
     pub fn remove_entity(&mut self, entity: Entity) -> bool {

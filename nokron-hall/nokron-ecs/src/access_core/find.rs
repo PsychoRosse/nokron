@@ -70,11 +70,11 @@ impl<C: Component> JoinAccess for &Find<'_, C> {
         self.as_ptr()
     }
 
-    fn entities(pointer: Self::Pointer) -> (*const Entity, usize) {
+    unsafe fn entities(pointer: Self::Pointer) -> (*const Entity, usize) {
         unsafe { (&*pointer).entities_ptr_len() }
     }
 
-    fn get<'a>(pointer: Self::Pointer, entity: Entity) -> Option<Self::Item<'a>>
+    unsafe fn get<'a>(pointer: Self::Pointer, entity: Entity) -> Option<Self::Item<'a>>
     where
         Self: 'a,
     {

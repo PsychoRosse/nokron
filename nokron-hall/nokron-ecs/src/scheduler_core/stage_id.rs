@@ -3,11 +3,11 @@ use crate::StageLabel;
 use std::marker::PhantomData;
 
 #[derive(Default, Debug, Clone, Copy, PartialEq, Eq, Hash)]
-pub struct StageId<T: StageLabel> {
-    marker: PhantomData<fn() -> T>,
+pub struct StageId<L: StageLabel> {
+    marker: PhantomData<fn() -> L>,
 }
 
-impl<T: StageLabel> StageId<T> {
+impl<L: StageLabel> StageId<L> {
     pub const fn new() -> Self {
         Self {
             marker: PhantomData,

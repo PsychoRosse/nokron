@@ -54,7 +54,7 @@ impl Application for Nokron {
         self.scene.insert_res(orchestrator);
 
         self.scheduler
-            .startup(UnsafeScene::from(&mut self.scene))
+            .startup(UnsafeScene::from_scene(&mut self.scene))
             .unwrap_or_else(|error| {
                 panic!("System startup failed:\n\t{error}");
             });
@@ -63,7 +63,7 @@ impl Application for Nokron {
     }
 
     fn event(&mut self, event: WindowEvent, _: WindowId) -> Result<(), ApplicationError> {
-        let cell = UnsafeScene::from(&mut self.scene);
+        let cell = UnsafeScene::from_scene(&mut self.scene);
 
         match event {
             WindowEvent::RedrawRequested => {
@@ -73,15 +73,15 @@ impl Application for Nokron {
                     panic!("System execution failed:\n\t{error}");
                 });
             }
-            WindowEvent::KeyboardInput(input) => {
-                self.scene
-                    .get_event_mut::<KeyboardEvent>()
-                    .map(|event| event.send(input));
+            WindowEvent::KeyboardInput(state) => {
+                if let Some(input) = self.scene.get_event_mut::<KeyboardEvent>() {
+                    input.send(state);
+                }
             }
             WindowEvent::SurfaceResized(size) => {
-                self.scene
-                    .get_event_mut::<WindowResizedEvent>()
-                    .map(|event| event.send(size));
+                if let Some(window) = self.scene.get_event_mut::<WindowResizedEvent>() {
+                    window.send(size);
+                }
             }
             _ => {}
         }

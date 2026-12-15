@@ -28,7 +28,7 @@ macro_rules! impl_join_tuple {
             fn entities(
                 pointers: &Self::Pointers,
             ) -> (*const Entity, usize) {
-                $first_ty::entities(pointers.$first_idx)
+                unsafe { $first_ty::entities(pointers.$first_idx) }
             }
 
             fn get<'a>(
@@ -38,10 +38,10 @@ macro_rules! impl_join_tuple {
             where
                 Self: 'a,
             {
-                let $first_var = $first_ty::get(pointers.$first_idx, entity)?;
+                let $first_var = unsafe { $first_ty::get(pointers.$first_idx, entity)? };
 
                 $(
-                    let $var = $ty::get(pointers.$idx, entity)?;
+                    let $var = unsafe { $ty::get(pointers.$idx, entity)? };
                 )+
 
                 Some(($first_var, $($var,)+))

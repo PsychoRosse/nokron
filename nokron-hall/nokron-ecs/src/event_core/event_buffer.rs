@@ -43,6 +43,10 @@ impl<E: Event> EventStorage for EventBuffer<E> {
         self
     }
 
+    fn into_any(self: Box<Self>) -> Box<dyn Any> {
+        self
+    }
+
     fn update(&mut self) {
         swap(&mut self.current, &mut self.previous);
         self.current.clear();

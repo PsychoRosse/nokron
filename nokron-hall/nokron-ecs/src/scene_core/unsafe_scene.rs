@@ -53,7 +53,7 @@ impl<'s> UnsafeScene<'s> {
 }
 
 impl<'s> UnsafeScene<'s> {
-    pub fn register_event<E: Event>(self) {
+    pub fn reg_event<E: Event>(self) {
         unsafe {
             (*self.scene.as_ptr()).reg_event::<E>();
         }
@@ -74,8 +74,8 @@ impl<'s> UnsafeScene<'s> {
     }
 }
 
-impl<'s> From<&'s mut Scene> for UnsafeScene<'s> {
-    fn from(scene: &'s mut Scene) -> Self {
+impl<'s> UnsafeScene<'s> {
+    pub fn from_scene(scene: &'s mut Scene) -> Self {
         Self {
             scene: NonNull::from(scene),
             marker: PhantomData,
