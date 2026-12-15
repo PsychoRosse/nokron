@@ -1,3 +1,4 @@
+use ecs::Registry;
 use window::{
     Application, ApplicationError, EventLoopError, KeyboardEvent, WindowApplication,
     WindowAttributes, WindowEvent, WindowFrontend, WindowHandle, WindowId, WindowResizedEvent,
@@ -17,7 +18,7 @@ pub struct Nokron {
 
 impl Nokron {
     pub fn run_from(mut self, attributes: WindowAttributes) -> Result<(), EventLoopError> {
-        self.scene.has_default_stages();
+        self.scheduler.has_default_stages();
 
         WindowApplication::new(attributes, self).run()?;
 
@@ -27,21 +28,15 @@ impl Nokron {
 
 impl Nokron {
     pub fn has_plugin<P: Plugin>(mut self, plugin: P) -> Self {
-        self.plugins.has_plugin(plugin, &mut self.scene);
+        let registry = &mut Registry::new(&mut self.scene, &mut self.scheduler, &mut self.plugins);
+
+        self.plugins.has_plugin(plugin, registry);
+
         self
     }
 
     pub fn has_default_stages(mut self) -> Self {
         self.scheduler.has_default_stages();
-        self
-    }
-
-    pub fn has_system<L, Marker, S>(mut self, stage: StageId<L>, system: S) -> Self
-    where
-        L: StageLabel,
-        S: IntoSystem<Marker>,
-    {
-        self.scene.has_system(stage, system);
         self
     }
 }
@@ -72,21 +67,22 @@ impl Application for Nokron {
     }
 
     fn event(&mut self, event: WindowEvent, _: WindowId) -> Result<(), ApplicationError> {
-        let cell = UnsafeScene::from(&mut self.scene);
-
         match event {
             WindowEvent::RedrawRequested => {
+                let cell = UnsafeScene::from(&mut self.scene);
+
                 self.scene.events_update();
+
                 self.scheduler.run(cell).unwrap();
             }
             WindowEvent::KeyboardInput(input) => {
                 self.scene
-                    .get_mut_event_now::<KeyboardEvent>()
+                    .get_event_mut::<KeyboardEvent>()
                     .map(|event| event.send(input));
             }
             WindowEvent::SurfaceResized(size) => {
                 self.scene
-                    .get_mut_event_now::<WindowResizedEvent>()
+                    .get_event_mut::<WindowResizedEvent>()
                     .map(|event| event.send(size));
             }
             _ => {}

@@ -1,5 +1,5 @@
-use crate::Scene;
+use crate::Registry;
 
 pub trait Plugin: 'static {
-    fn build(&self, scene: &mut Scene);
+    fn build(&self, registry: &mut Registry);
 }

@@ -1,4 +1,4 @@
-use crate::{Plugin, Scene};
+use crate::{Plugin, Registry};
 
 use std::{any::TypeId, collections::HashSet};
 
@@ -8,12 +8,12 @@ pub struct PluginRegistry {
 }
 
 impl PluginRegistry {
-    pub fn has_plugin<P: Plugin>(&mut self, plugin: P, scene: &mut Scene) -> &mut Self {
+    pub fn has_plugin<P: Plugin>(&mut self, plugin: P, registry: &mut Registry) -> &mut Self {
         if !self.register::<P>() {
             return self;
         }
 
-        plugin.build(scene);
+        plugin.build(registry);
 
         self
     }

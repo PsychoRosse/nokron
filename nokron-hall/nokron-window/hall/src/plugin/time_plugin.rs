@@ -1,16 +1,16 @@
 use crate::Time;
 
 use {
-    ecs::{Plugin, PreUpdateStage, ResMut, Scene},
+    ecs::{Plugin, PluginRegistry, PreUpdateStage, ResMut, Scene, Scheduler},
     std::time::{Duration, Instant},
 };
 
 pub struct TimePlugin;
 
 impl Plugin for TimePlugin {
-    fn build(&self, scene: &mut Scene) {
+    fn build(&self, scene: &mut Scene, scheduler: &mut Scheduler, _: &mut PluginRegistry) {
         scene.insert_res(Time::default()).unwrap_or_default();
-        scene.has_system(PreUpdateStage, time_system);
+        scheduler.has_system(PreUpdateStage, scene, time_system);
     }
 }
 

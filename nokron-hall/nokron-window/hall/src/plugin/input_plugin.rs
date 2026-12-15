@@ -1,3 +1,5 @@
+use ecs::{PluginRegistry, Scheduler};
+
 use crate::{
     ButtonStatus, Input, KeyStatus, KeyboardEvent, MouseEvent, MousePositionEvent, MouseWheelEvent,
     Time,
@@ -11,13 +13,13 @@ use {
 pub struct InputPlugin;
 
 impl Plugin for InputPlugin {
-    fn build(&self, scene: &mut Scene) {
+    fn build(&self, scene: &mut Scene, scheduler: &mut Scheduler, _: &mut PluginRegistry) {
         scene.insert_res(Input::default()).unwrap_or_default();
 
-        scene
-            .has_system(PreUpdateStage, pre_input_system)
-            .has_system(PreUpdateStage, update_input_time)
-            .has_system(PostUpdateStage, post_input_system);
+        scheduler
+            .has_system(PreUpdateStage, scene, pre_input_system)
+            .has_system(PreUpdateStage, scene, update_input_time)
+            .has_system(PostUpdateStage, scene, post_input_system);
     }
 }
 

@@ -3,12 +3,12 @@ use crate::{
     WindowResizedEvent,
 };
 
-use ecs::{Plugin, Scene};
+use ecs::{Plugin, PluginRegistry, Scene, Scheduler};
 
 pub struct WindowEventPlugin;
 
 impl Plugin for WindowEventPlugin {
-    fn build(&self, scene: &mut Scene) {
+    fn build(&self, scene: &mut Scene, _: &mut Scheduler, _: &mut PluginRegistry) {
         scene
             .register_event::<CloseEvent>()
             .register_event::<RedrawEvent>()
