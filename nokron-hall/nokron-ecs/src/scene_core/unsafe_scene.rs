@@ -55,7 +55,7 @@ impl<'s> UnsafeScene<'s> {
 impl<'s> UnsafeScene<'s> {
     pub fn register_event<E: Event>(self) {
         unsafe {
-            (*self.scene.as_ptr()).register_event::<E>();
+            (*self.scene.as_ptr()).reg_event::<E>();
         }
     }
 

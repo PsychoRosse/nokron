@@ -22,7 +22,7 @@ impl<E: Event> SystemParam for Speaker<'_, E> {
     type Item<'w> = Speaker<'w, E>;
 
     fn init(scene: &mut Scene) {
-        scene.register_event::<E>();
+        scene.reg_event::<E>();
     }
 
     #[track_caller]

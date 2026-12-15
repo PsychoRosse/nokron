@@ -30,7 +30,7 @@ impl<E: Event> SystemParam for Listener<'_, E> {
     type Item<'w> = Listener<'w, E>;
 
     fn init(scene: &mut Scene) {
-        scene.register_event::<E>();
+        scene.reg_event::<E>();
     }
 
     #[track_caller]

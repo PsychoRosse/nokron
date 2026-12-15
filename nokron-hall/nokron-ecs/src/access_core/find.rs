@@ -15,10 +15,6 @@ impl<'a, C: Component> Find<'a, C> {
 }
 
 impl<C: Component> Find<'_, C> {
-    pub(crate) fn as_ptr(&self) -> *const SparseSet<C> {
-        from_ref(self.storage)
-    }
-
     pub fn get(&self, entity: Entity) -> Option<&C> {
         self.storage.get(entity)
     }
@@ -37,6 +33,12 @@ impl<C: Component> Find<'_, C> {
 
     pub fn is_empty(&self) -> bool {
         self.storage.is_empty()
+    }
+}
+
+impl<C: Component> Find<'_, C> {
+    pub(crate) fn as_ptr(&self) -> *const SparseSet<C> {
+        from_ref(self.storage)
     }
 }
 

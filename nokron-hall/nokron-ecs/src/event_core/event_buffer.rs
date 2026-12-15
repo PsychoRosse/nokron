@@ -39,7 +39,7 @@ impl<E: Event> EventStorage for EventBuffer<E> {
         self
     }
 
-    fn as_sny_mut(&mut self) -> &mut dyn Any {
+    fn as_any_mut(&mut self) -> &mut dyn Any {
         self
     }
 

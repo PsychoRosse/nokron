@@ -81,7 +81,7 @@ impl Scene {
 }
 
 impl Scene {
-    pub fn register_event<E: Event>(&mut self) -> &mut Self {
+    pub fn reg_event<E: Event>(&mut self) -> &mut Self {
         self.events.register::<E>();
         self
     }

@@ -15,10 +15,6 @@ impl<'a, C: Component> FindMut<'a, C> {
 }
 
 impl<C: Component> FindMut<'_, C> {
-    pub(crate) fn as_mut_ptr(&mut self) -> *mut SparseSet<C> {
-        from_mut(self.storage)
-    }
-
     pub fn get(&self, entity: Entity) -> Option<&C> {
         self.storage.get(entity)
     }
@@ -45,6 +41,12 @@ impl<C: Component> FindMut<'_, C> {
 
     pub fn is_empty(&self) -> bool {
         self.storage.is_empty()
+    }
+}
+
+impl<C: Component> FindMut<'_, C> {
+    pub(crate) fn as_mut_ptr(&mut self) -> *mut SparseSet<C> {
+        from_mut(self.storage)
     }
 }
 

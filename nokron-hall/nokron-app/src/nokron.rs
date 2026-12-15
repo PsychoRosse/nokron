@@ -33,11 +33,6 @@ impl Nokron {
 
         self
     }
-
-    pub fn has_default_stages(mut self) -> Self {
-        self.scheduler.has_default_stages();
-        self
-    }
 }
 
 impl Application for Nokron {
@@ -60,7 +55,9 @@ impl Application for Nokron {
 
         self.scheduler
             .startup(UnsafeScene::from(&mut self.scene))
-            .unwrap_or_default();
+            .unwrap_or_else(|error| {
+                panic!("System startup failed:\n\t{error}");
+            });
 
         Ok(())
     }
@@ -72,7 +69,9 @@ impl Application for Nokron {
             WindowEvent::RedrawRequested => {
                 cell.events_update();
 
-                self.scheduler.run(cell).unwrap();
+                self.scheduler.run(cell).unwrap_or_else(|error| {
+                    panic!("System execution failed:\n\t{error}");
+                });
             }
             WindowEvent::KeyboardInput(input) => {
                 self.scene

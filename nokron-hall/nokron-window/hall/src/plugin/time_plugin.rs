@@ -9,8 +9,9 @@ pub struct TimePlugin;
 
 impl Plugin for TimePlugin {
     fn build(&self, registry: &mut Registry) {
-        registry.has_res(Time::default());
-        registry.has_system(PreUpdateStage, time_system);
+        registry
+            .has_res(Time::default())
+            .has_system(PreUpdateStage, time_system);
     }
 }
 

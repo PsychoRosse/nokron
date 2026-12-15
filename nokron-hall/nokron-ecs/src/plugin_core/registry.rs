@@ -44,11 +44,9 @@ impl Registry<'_> {
     }
 
     pub fn has_plugin<P: Plugin>(&mut self, plugin: P) -> &mut Self {
-        if self.plugins.is_registered::<P>() {
+        if !self.plugins.register::<P>() {
             return self;
         }
-
-        self.plugins.register::<P>();
 
         plugin.build(self);
 
@@ -56,7 +54,7 @@ impl Registry<'_> {
     }
 
     pub fn reg_event<E: Event>(&mut self) -> &mut Self {
-        self.scene.register_event::<E>();
+        self.scene.reg_event::<E>();
         self
     }
 }
