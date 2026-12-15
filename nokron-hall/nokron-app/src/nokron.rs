@@ -1,11 +1,10 @@
-use ecs::Registry;
 use window::{
     Application, ApplicationError, EventLoopError, KeyboardEvent, WindowApplication,
     WindowAttributes, WindowEvent, WindowFrontend, WindowHandle, WindowId, WindowResizedEvent,
 };
 
 use {
-    ecs::{IntoSystem, Plugin, PluginRegistry, Scene, Scheduler, StageId, StageLabel, UnsafeScene},
+    ecs::{Plugin, PluginRegistry, Registry, Scene, Scheduler, UnsafeScene},
     graphics::RawOrchestrator,
 };
 
@@ -28,9 +27,9 @@ impl Nokron {
 
 impl Nokron {
     pub fn has_plugin<P: Plugin>(mut self, plugin: P) -> Self {
-        let registry = &mut Registry::new(&mut self.scene, &mut self.scheduler, &mut self.plugins);
+        let mut registry = Registry::new(&mut self.scene, &mut self.scheduler, &mut self.plugins);
 
-        self.plugins.has_plugin(plugin, registry);
+        registry.has_plugin(plugin);
 
         self
     }
@@ -57,7 +56,7 @@ impl Application for Nokron {
 
         orchestrator.resize(window.size());
 
-        self.scene.insert_res(orchestrator).unwrap_or_default();
+        self.scene.insert_res(orchestrator);
 
         self.scheduler
             .startup(UnsafeScene::from(&mut self.scene))
@@ -67,11 +66,11 @@ impl Application for Nokron {
     }
 
     fn event(&mut self, event: WindowEvent, _: WindowId) -> Result<(), ApplicationError> {
+        let cell = UnsafeScene::from(&mut self.scene);
+
         match event {
             WindowEvent::RedrawRequested => {
-                let cell = UnsafeScene::from(&mut self.scene);
-
-                self.scene.events_update();
+                cell.events_update();
 
                 self.scheduler.run(cell).unwrap();
             }

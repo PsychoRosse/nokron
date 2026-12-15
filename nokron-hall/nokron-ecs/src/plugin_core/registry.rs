@@ -1,5 +1,6 @@
 use crate::{
-    IntoSystem, Plugin, PluginRegistry, Resource, Scene, Scheduler, StageId, StageLabel, System,
+    Event, IntoSystem, Plugin, PluginRegistry, Resource, Scene, Scheduler, StageId, StageLabel,
+    System,
 };
 
 pub struct Registry<'r> {
@@ -51,6 +52,11 @@ impl Registry<'_> {
 
         plugin.build(self);
 
+        self
+    }
+
+    pub fn reg_event<E: Event>(&mut self) -> &mut Self {
+        self.scene.register_event::<E>();
         self
     }
 }

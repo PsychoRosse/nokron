@@ -3,21 +3,21 @@ use crate::{
     WindowResizedEvent,
 };
 
-use ecs::{Plugin, PluginRegistry, Scene, Scheduler};
+use ecs::{Plugin, Registry};
 
 pub struct WindowEventPlugin;
 
 impl Plugin for WindowEventPlugin {
-    fn build(&self, scene: &mut Scene, _: &mut Scheduler, _: &mut PluginRegistry) {
-        scene
-            .register_event::<CloseEvent>()
-            .register_event::<RedrawEvent>()
-            .register_event::<WindowResizedEvent>();
+    fn build(&self, registry: &mut Registry) {
+        registry
+            .reg_event::<CloseEvent>()
+            .reg_event::<RedrawEvent>()
+            .reg_event::<WindowResizedEvent>();
 
-        scene
-            .register_event::<KeyboardEvent>()
-            .register_event::<MouseEvent>()
-            .register_event::<MousePositionEvent>()
-            .register_event::<MouseWheelEvent>();
+        registry
+            .reg_event::<KeyboardEvent>()
+            .reg_event::<MouseEvent>()
+            .reg_event::<MousePositionEvent>()
+            .reg_event::<MouseWheelEvent>();
     }
 }

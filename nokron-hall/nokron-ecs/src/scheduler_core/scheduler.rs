@@ -31,14 +31,13 @@ impl Scheduler {
         self
     }
 
-    pub fn has_system<L, Marker, S>(&mut self, _: StageId<L>, system: Box<dyn System>) -> &mut Self
-    where
-        L: StageLabel,
-    {
+    pub fn has_system<L: StageLabel>(
+        &mut self,
+        _: StageId<L>,
+        system: Box<dyn System>,
+    ) -> &mut Self {
         let index = self.ensure_stage::<L>();
-
         self.stages[index].add_system(system);
-
         self
     }
 

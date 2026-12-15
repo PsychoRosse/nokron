@@ -1,11 +1,11 @@
 use crate::{Color, DrawPassDescriptor, RawOrchestrator};
 
-use ecs::{Plugin, RenderStage, Res, Scene};
+use ecs::{Plugin, Registry, RenderStage, Res};
 
 pub struct RenderPlugin;
 
 impl Plugin for RenderPlugin {
-    fn build(&self, scene: &mut Scene) {
+    fn build(&self, scene: &mut Registry) {
         scene.has_system(RenderStage, render_system);
     }
 }
