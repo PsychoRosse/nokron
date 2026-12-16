@@ -55,9 +55,7 @@ impl Application for Nokron {
 
         self.scheduler
             .startup(UnsafeScene::from_scene(&mut self.scene))
-            .unwrap_or_else(|error| {
-                panic!("System startup failed:\n\t{error}");
-            });
+            .map_err(ApplicationError::SystemStartup)?;
 
         Ok(())
     }
@@ -69,9 +67,9 @@ impl Application for Nokron {
             WindowEvent::RedrawRequested => {
                 cell.events_update();
 
-                self.scheduler.run(cell).unwrap_or_else(|error| {
-                    panic!("System execution failed:\n\t{error}");
-                });
+                self.scheduler
+                    .run(cell)
+                    .map_err(ApplicationError::SystemExecution)?;
             }
             WindowEvent::KeyboardInput(state) => {
                 if let Some(input) = self.scene.get_event_mut::<KeyboardEvent>() {

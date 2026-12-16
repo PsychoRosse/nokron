@@ -1,6 +1,6 @@
 use crate::{
-    PostRenderStage, PostUpdateStage, PreRenderStage, PreUpdateStage, RenderStage, Stage, StageId,
-    StageLabel, Startup, StartupStage, System, SystemParamError, UnsafeScene, UpdateStage,
+    PostRenderStage, PostUpdateStage, PreRenderStage, PreUpdateStage, RenderStage, SchedulerError,
+    Stage, StageId, StageLabel, Startup, StartupStage, System, UnsafeScene, UpdateStage,
 };
 
 use std::{any::TypeId, collections::HashMap};
@@ -41,7 +41,7 @@ impl Scheduler {
         self
     }
 
-    pub fn startup(&mut self, scene: UnsafeScene) -> Result<(), SystemParamError> {
+    pub fn startup(&mut self, scene: UnsafeScene) -> Result<(), SchedulerError> {
         if self.startup_run {
             return Ok(());
         }
@@ -50,20 +50,22 @@ impl Scheduler {
             return Ok(());
         };
 
-        self.stages[index].run(scene)?;
+        self.stages[index]
+            .run(scene)
+            .map_err(SchedulerError::Startup)?;
 
         self.startup_run = true;
 
         Ok(())
     }
 
-    pub fn run(&mut self, scene: UnsafeScene) -> Result<(), SystemParamError> {
+    pub fn run(&mut self, scene: UnsafeScene) -> Result<(), SchedulerError> {
         for (index, stage) in self.stages.iter_mut().enumerate() {
             if Some(index) == self.startup_index {
                 continue;
             }
 
-            stage.run(scene)?;
+            stage.run(scene).map_err(SchedulerError::Execution)?;
         }
 
         Ok(())

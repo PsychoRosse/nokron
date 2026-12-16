@@ -4,6 +4,7 @@ mod pre_render;
 mod pre_update;
 mod render;
 mod scheduler;
+mod scheduler_error;
 mod stage;
 mod stage_id;
 mod stage_label;
@@ -17,6 +18,7 @@ pub use {
     pre_update::{PreUpdate, PreUpdateStage},
     render::{Render, RenderStage},
     scheduler::Scheduler,
+    scheduler_error::SchedulerError,
     stage::Stage,
     stage_id::StageId,
     stage_label::StageLabel,

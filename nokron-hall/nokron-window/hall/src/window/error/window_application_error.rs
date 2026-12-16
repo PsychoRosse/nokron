@@ -1,6 +1,6 @@
 use crate::{ApplicationError, EventLoopError, WindowError};
 
-#[derive(Debug, Clone, Copy)]
+#[derive(Debug)]
 pub enum WindowApplicationError {
     EventLoop(EventLoopError),
     Window(WindowError),
