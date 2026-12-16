@@ -1,6 +1,6 @@
 use crate::{
-    Component, ComponentRegistry, Entity, EntityAllocator, Event, EventBuffer, EventRegistry,
-    Resource, ResourceRegistry, SceneError, SparseSet,
+    Bundle, Component, ComponentRegistry, Entity, EntityAllocator, Event, EventBuffer,
+    EventRegistry, Resource, ResourceRegistry, SceneError, SparseSet,
 };
 
 #[derive(Default)]
@@ -12,8 +12,12 @@ pub struct Scene {
 }
 
 impl Scene {
-    pub fn spawn(&mut self) -> Result<Entity, SceneError> {
-        Ok(self.entities.spawn()?)
+    pub fn spawn<B: Bundle>(&mut self, bundle: B) -> Result<Entity, SceneError> {
+        let entity = self.entities.spawn()?;
+
+        bundle.insert(entity, &mut self.components);
+
+        Ok(entity)
     }
 
     pub fn despawn(&mut self, entity: Entity) -> Result<(), SceneError> {

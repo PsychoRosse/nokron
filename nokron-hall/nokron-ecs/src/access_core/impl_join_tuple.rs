@@ -1,3 +1,5 @@
+#![allow(non_snake_case)]
+
 use crate::{Entity, Join, JoinAccess, JoinIter, JoinTuple};
 
 macro_rules! impl_join_tuple {

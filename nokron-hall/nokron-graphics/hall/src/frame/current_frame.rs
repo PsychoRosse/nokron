@@ -3,7 +3,7 @@ use crate::RawFrame;
 #[derive(Debug)]
 pub enum CurrentFrame<'f> {
     Acquired {
-        frame: Box<RawFrame<'f>>,
+        frame: RawFrame<'f>,
         suboptimal: bool,
     },
     Validation,
@@ -26,7 +26,7 @@ impl<'f> CurrentFrame<'f> {
 
     pub fn take(self) -> Option<RawFrame<'f>> {
         match self {
-            Self::Acquired { frame, .. } => Some(*frame),
+            Self::Acquired { frame, .. } => Some(frame),
             _ => None,
         }
     }

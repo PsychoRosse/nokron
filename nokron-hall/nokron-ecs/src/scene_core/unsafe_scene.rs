@@ -1,4 +1,6 @@
-use crate::{Component, Entity, Event, EventBuffer, Resource, Scene, SceneError, SparseSet};
+use crate::{
+    Bundle, Component, Entity, Event, EventBuffer, Resource, Scene, SceneError, SparseSet,
+};
 
 use std::{marker::PhantomData, ptr::NonNull};
 
@@ -9,8 +11,8 @@ pub struct UnsafeScene<'s> {
 }
 
 impl<'s> UnsafeScene<'s> {
-    pub fn spawn(self) -> Result<Entity, SceneError> {
-        unsafe { (*self.scene.as_ptr()).spawn() }
+    pub fn spawn<B: Bundle>(self, bundle: B) -> Result<Entity, SceneError> {
+        unsafe { (*self.scene.as_ptr()).spawn(bundle) }
     }
 
     pub fn despawn(self, entity: Entity) -> Result<(), SceneError> {
