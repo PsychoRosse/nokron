@@ -41,8 +41,14 @@ impl Time {
         self.max_delta
     }
 
-    pub fn set_max_delta(&mut self, max_delta: f32) {
+    pub fn set_max_delta(&mut self, max_delta: f32) -> bool {
+        if !max_delta.is_finite() || max_delta < 0.0 {
+            return false;
+        }
+
         self.max_delta = max_delta;
         self.delta = self.delta.min(max_delta);
+
+        true
     }
 }

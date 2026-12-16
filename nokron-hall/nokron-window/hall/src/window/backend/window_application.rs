@@ -1,6 +1,6 @@
 use crate::{
-    Application, EventLoopError, WindowAttributes, WindowBackend, WindowError, WindowEvent,
-    WindowFrontend, WindowId, WinitEventConverter,
+    Application, EventLoopError, WindowApplicationError, WindowAttributes, WindowBackend,
+    WindowError, WindowEvent, WindowFrontend, WindowId, WinitEventConverter,
 };
 
 use winit::{application, event, event_loop, window};
@@ -10,6 +10,7 @@ pub struct WindowApplication<A: Application> {
     application: A,
     window: Option<WindowBackend>,
     attributes: WindowAttributes,
+    error: Option<WindowApplicationError>,
 }
 
 impl<A: Application> WindowApplication<A> {
@@ -18,20 +19,33 @@ impl<A: Application> WindowApplication<A> {
             application,
             window: None,
             attributes,
+            error: None,
         }
     }
 }
 
 impl<A: Application> WindowApplication<A> {
-    pub fn run(self) -> Result<(), EventLoopError> {
-        let event_loop =
-            event_loop::EventLoop::new().map_err(|_| EventLoopError::EventLoopCreation)?;
+    pub fn run(self) -> Result<(), WindowApplicationError> {
+        let event_loop = event_loop::EventLoop::new()
+            .map_err(|_| WindowApplicationError::EventLoop(EventLoopError::EventLoopCreation))?;
 
         event_loop
             .run_app(self)
-            .map_err(|_| EventLoopError::EventLoopRun)?;
+            .map_err(|_| WindowApplicationError::EventLoop(EventLoopError::EventLoopRun))?;
 
         Ok(())
+    }
+
+    fn exit_with_error(
+        &mut self,
+        event_loop: &dyn event_loop::ActiveEventLoop,
+        error: WindowApplicationError,
+    ) {
+        if self.error.is_none() {
+            self.error = Some(error);
+        }
+
+        event_loop.exit();
     }
 }
 
@@ -48,12 +62,11 @@ impl<A: Application> application::ApplicationHandler for WindowApplication<A> {
             return;
         };
 
-        if self
+        if let Err(error) = self
             .application
             .event(event, WindowId::new(window_id.into_raw()))
-            .is_err()
         {
-            event_loop.exit();
+            self.exit_with_error(event_loop, WindowApplicationError::Application(error));
             return;
         }
 
@@ -66,8 +79,8 @@ impl<A: Application> application::ApplicationHandler for WindowApplication<A> {
     }
 
     fn about_to_wait(&mut self, event_loop: &dyn event_loop::ActiveEventLoop) {
-        if self.application.tick().is_err() {
-            event_loop.exit();
+        if let Err(error) = self.application.tick() {
+            self.exit_with_error(event_loop, WindowApplicationError::Application(error));
         }
     }
 
@@ -76,14 +89,23 @@ impl<A: Application> application::ApplicationHandler for WindowApplication<A> {
             return;
         }
 
-        let window = event_loop
+        let window = match event_loop
             .create_window(WindowAttributes::from_winit_attributes(&self.attributes))
-            .unwrap_or_else(|_| panic!("{}", WindowError::WindowCreation));
+        {
+            Ok(window) => window,
+            Err(_) => {
+                self.exit_with_error(
+                    event_loop,
+                    WindowApplicationError::Window(WindowError::WindowCreation),
+                );
+                return;
+            }
+        };
 
         let window = WindowBackend::from_box_winit_to_arc(window);
 
-        if self.application.start(&window, &window).is_err() {
-            event_loop.exit();
+        if let Err(error) = self.application.start(&window, &window) {
+            self.exit_with_error(event_loop, WindowApplicationError::Application(error));
             return;
         }
 

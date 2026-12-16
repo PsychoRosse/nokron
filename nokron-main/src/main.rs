@@ -1,10 +1,10 @@
 use {
     app::Nokron,
     graphics::RenderPlugin,
-    window::{EventLoopError, WindowAttributes, WindowPlugin},
+    window::{WindowApplicationError, WindowAttributes, WindowPlugin},
 };
 
-fn main() -> Result<(), EventLoopError> {
+fn main() -> Result<(), WindowApplicationError> {
     Nokron::default()
         .has_plugin(WindowPlugin)
         .has_plugin(RenderPlugin)

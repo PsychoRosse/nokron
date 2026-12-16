@@ -16,19 +16,6 @@ pub struct Input {
 }
 
 impl Input {
-    pub fn with_capacity(capacity: usize) -> Self {
-        Self {
-            action_map: ActionMap::default(),
-            keyboard: DeviceState::with_capacity(capacity),
-            mouse: DeviceState::with_capacity(capacity),
-            mouse_delta: MouseDelta::default(),
-            mouse_wheel_delta: MouseScrollDelta::default(),
-            mouse_position: None,
-        }
-    }
-}
-
-impl Input {
     pub fn key_held_for(&self, key: Key, seconds: f32) -> bool {
         if !seconds.is_finite() || seconds < 0.0 {
             return false;

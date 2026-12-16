@@ -64,7 +64,7 @@ fn pre_input_system(
             )
             .unwrap_or_default();
 
-            input.mouse_delta.checked_add(current).unwrap_or_default();
+            input.mouse_delta = input.mouse_delta.checked_add(current).unwrap_or_default();
         }
 
         input.mouse_position = Some(event.position());
@@ -87,7 +87,7 @@ fn pre_input_system(
             MouseScroll::Pixels(pixels) => {
                 let current = MouseScrollDelta::new(pixels.x(), pixels.y()).unwrap_or_default();
 
-                input
+                input.mouse_wheel_delta = input
                     .mouse_wheel_delta
                     .checked_add(current)
                     .unwrap_or_default();

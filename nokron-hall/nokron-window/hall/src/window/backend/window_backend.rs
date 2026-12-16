@@ -14,12 +14,10 @@ pub struct WindowBackend {
 }
 
 impl WindowFrontend for WindowBackend {
-    #[inline]
     fn redraw(&self) {
         self.window.request_redraw();
     }
 
-    #[inline]
     fn size(&self) -> Extent {
         let size = self.window.surface_size();
 
@@ -29,19 +27,19 @@ impl WindowFrontend for WindowBackend {
 
 impl WindowHandle for WindowBackend {
     fn target(&self) -> Result<SurfaceTarget, WindowHandlerError> {
-        let window = self
+        let display = self
             .window
             .display_handle()
             .map_err(|_| WindowHandlerError::RawDisplayHandle)?
             .as_raw();
 
-        let display = self
+        let window = self
             .window
             .window_handle()
             .map_err(|_| WindowHandlerError::RawWindowHandle)?
             .as_raw();
 
-        Ok(SurfaceTarget::new(window, display))
+        Ok(SurfaceTarget::new(display, window))
     }
 }
 

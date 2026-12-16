@@ -1,6 +1,6 @@
-use nokron_window::{Application, EventLoopError, WindowApplication, WindowAttributes};
+use nokron_window::{Application, WindowApplication, WindowApplicationError, WindowAttributes};
 
-fn main() -> Result<(), EventLoopError> {
+fn main() -> Result<(), WindowApplicationError> {
     GlumyApp::new().run_from(WindowAttributes::default())
 }
 
@@ -14,7 +14,7 @@ impl GlumyApp {
 }
 
 impl GlumyApp {
-    pub fn run_from(self, attributes: WindowAttributes) -> Result<(), EventLoopError> {
+    pub fn run_from(self, attributes: WindowAttributes) -> Result<(), WindowApplicationError> {
         WindowApplication::new(attributes, self).run()
     }
 }

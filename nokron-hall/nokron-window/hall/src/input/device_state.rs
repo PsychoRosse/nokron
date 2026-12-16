@@ -81,10 +81,14 @@ impl<D: Copy + Eq + Hash> DeviceState<D> {
             return;
         }
 
-        let delta = Duration::from_secs_f32(delta);
+        let Ok(delta) = Duration::try_from_secs_f32(delta) else {
+            return;
+        };
 
         for elapsed in self.held_for.values_mut() {
-            *elapsed += delta;
+            if let Some(updated) = elapsed.checked_add(delta) {
+                *elapsed = updated;
+            }
         }
     }
 }

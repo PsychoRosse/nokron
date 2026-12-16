@@ -1,11 +1,11 @@
 use window::{
-    Application, ApplicationError, EventLoopError, WindowApplication, WindowAttributes,
+    Application, ApplicationError, WindowApplication, WindowApplicationError, WindowAttributes,
     WindowEvent, WindowFrontend, WindowHandle, WindowId,
 };
 
 use nokron_graphics::{Color, DrawPassDescriptor, RawOrchestrator};
 
-fn main() -> Result<(), EventLoopError> {
+fn main() -> Result<(), WindowApplicationError> {
     DumApp::default().run()
 }
 
@@ -15,7 +15,7 @@ struct DumApp {
 }
 
 impl DumApp {
-    pub fn run(self) -> Result<(), EventLoopError> {
+    pub fn run(self) -> Result<(), WindowApplicationError> {
         WindowApplication::new(WindowAttributes::default(), self).run()
     }
 }

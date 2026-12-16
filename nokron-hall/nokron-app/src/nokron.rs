@@ -1,5 +1,5 @@
 use window::{
-    Application, ApplicationError, EventLoopError, KeyboardEvent, WindowApplication,
+    Application, ApplicationError, KeyboardEvent, WindowApplication, WindowApplicationError,
     WindowAttributes, WindowEvent, WindowFrontend, WindowHandle, WindowId, WindowResizedEvent,
 };
 
@@ -16,7 +16,7 @@ pub struct Nokron {
 }
 
 impl Nokron {
-    pub fn run_from(mut self, attributes: WindowAttributes) -> Result<(), EventLoopError> {
+    pub fn run_from(mut self, attributes: WindowAttributes) -> Result<(), WindowApplicationError> {
         self.scheduler.has_default_stages();
 
         WindowApplication::new(attributes, self).run()?;
