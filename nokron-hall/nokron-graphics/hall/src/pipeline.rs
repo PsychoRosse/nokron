@@ -1,12 +1,8 @@
-mod raw_global_bind_group_layout;
+mod raw_bind_group_layouts;
 mod raw_graphics_pipeline;
-mod raw_material_bind_group_layout;
-mod raw_object_bind_group_layout;
 mod raw_render_pipeline;
 
 pub use {
-    raw_global_bind_group_layout::RawGlobalBindGroupLayout,
-    raw_graphics_pipeline::RawGraphicsipeline,
-    raw_material_bind_group_layout::RawMaterialBindGroupLayout,
-    raw_object_bind_group_layout::RawObjectBindGroupLayout, raw_render_pipeline::RawRenderPipeline,
+    raw_bind_group_layouts::RawBindGroupLayouts, raw_graphics_pipeline::RawGraphicsipeline,
+    raw_render_pipeline::RawRenderPipeline,
 };

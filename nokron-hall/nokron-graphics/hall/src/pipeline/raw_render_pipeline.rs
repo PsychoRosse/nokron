@@ -1,14 +1,9 @@
-use crate::{
-    RawGlobalBindGroupLayout, RawGraphicsipeline, RawMaterialBindGroupLayout,
-    RawObjectBindGroupLayout, Vertex,
-};
+use crate::{RawBindGroupLayouts, RawGraphicsipeline, Vertex};
 
 #[derive(Debug)]
 pub struct RawRenderPipeline {
     pipeline: RawGraphicsipeline,
-    global: RawGlobalBindGroupLayout,
-    material: RawMaterialBindGroupLayout,
-    object: RawObjectBindGroupLayout,
+    layouts: RawBindGroupLayouts,
 }
 
 impl RawRenderPipeline {
@@ -18,13 +13,15 @@ impl RawRenderPipeline {
         vertex_source: &str,
         fragment_source: &str,
     ) -> Self {
-        let global = RawGlobalBindGroupLayout::new(device);
-        let material = RawMaterialBindGroupLayout::new(device);
-        let object = RawObjectBindGroupLayout::new(device);
+        let layouts = RawBindGroupLayouts::new(device);
 
         let layout = device.create_pipeline_layout(&wgpu::PipelineLayoutDescriptor {
             label: Some("Render Pipeline Layout"),
-            bind_group_layouts: &[Some(global.raw()), Some(material.raw()), Some(object.raw())],
+            bind_group_layouts: &[
+                Some(layouts.global()),
+                Some(layouts.material()),
+                Some(layouts.object()),
+            ],
             immediate_size: 0,
         });
 
@@ -81,12 +78,7 @@ impl RawRenderPipeline {
 
         let pipeline = RawGraphicsipeline::new(pipeline);
 
-        Self {
-            pipeline,
-            global,
-            material,
-            object,
-        }
+        Self { pipeline, layouts }
     }
 }
 
@@ -96,14 +88,14 @@ impl RawRenderPipeline {
     }
 
     pub fn global_layout(&self) -> &wgpu::BindGroupLayout {
-        self.global.raw()
+        self.layouts.global()
     }
 
     pub fn material_layout(&self) -> &wgpu::BindGroupLayout {
-        self.material.raw()
+        self.layouts.material()
     }
 
     pub fn object_layout(&self) -> &wgpu::BindGroupLayout {
-        self.object.raw()
+        self.layouts.object()
     }
 }

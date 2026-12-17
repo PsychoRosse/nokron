@@ -9,22 +9,22 @@ pub struct RenderTarget {
 }
 
 impl RenderTarget {
-    pub fn new(depth: DepthBufferTexture, msaa: MultiSampleTexture) -> Self {
+    pub(crate) fn new(depth: DepthBufferTexture, msaa: MultiSampleTexture) -> Self {
         Self { depth, msaa }
     }
 }
 
 impl RenderTarget {
-    pub fn resize(&mut self, device: &wgpu::Device, size: Extent) {
+    pub(crate) fn resize(&mut self, device: &wgpu::Device, size: Extent) {
         self.depth.resize(device, size);
         self.msaa.resize(device, size);
     }
 
-    pub fn depth(&self) -> &DepthBufferTexture {
+    pub(crate) fn depth(&self) -> &DepthBufferTexture {
         &self.depth
     }
 
-    pub fn msaa(&self) -> &MultiSampleTexture {
+    pub(crate) fn msaa(&self) -> &MultiSampleTexture {
         &self.msaa
     }
 }

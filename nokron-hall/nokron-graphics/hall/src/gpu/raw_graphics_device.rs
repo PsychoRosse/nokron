@@ -38,11 +38,11 @@ impl RawGraphicsDevice {
             .write_buffer(buffer, 0, bytemuck::cast_slice(data));
     }
 
-    pub fn create_gpu_mesh(&self, mesh: &Mesh) -> RawGpuMesh {
+    pub(crate) fn create_gpu_mesh(&self, mesh: &Mesh) -> RawGpuMesh {
         RawGpuMesh::new(&self.device, mesh)
     }
 
-    pub fn create_gpu_model(
+    pub(crate) fn create_gpu_model(
         &self,
         model: Mat4,
         object_bind_group_layout: &wgpu::BindGroupLayout,
@@ -50,7 +50,7 @@ impl RawGraphicsDevice {
         RawGpuModel::new(&self.device, object_bind_group_layout, model)
     }
 
-    pub fn create_gpu_material(
+    pub(crate) fn create_gpu_material(
         &self,
         config: &wgpu::SurfaceConfiguration,
         material: &Material,
@@ -59,7 +59,7 @@ impl RawGraphicsDevice {
         RawGpuMaterial::new(&self.device, config, material, shader)
     }
 
-    pub fn create_gpu_camera(
+    pub(crate) fn create_gpu_camera(
         &self,
         mat4: Mat4,
         camera_bind_group_layout: &wgpu::BindGroupLayout,

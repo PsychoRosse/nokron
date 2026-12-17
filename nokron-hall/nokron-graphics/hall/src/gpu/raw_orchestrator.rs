@@ -1,12 +1,14 @@
 use crate::{
     DepthBufferTexture, FrameError, Material, Mesh, MultiSampleTexture, OrchestratorError,
-    RawAdapter, RawFrame, RawGlobalBindGroupLayout, RawGpuCamera, RawGpuInstance, RawGpuMaterial,
-    RawGpuMesh, RawGpuModel, RawGraphicsDevice, RawMaterialBindGroupLayout,
-    RawObjectBindGroupLayout, RawWindowSurface, RenderTarget, Shader,
+    RawAdapter, RawBindGroupLayouts, RawFrame, RawGpuCamera, RawGpuInstance, RawGpuMaterial,
+    RawGpuMesh, RawGpuModel, RawGraphicsDevice, RawWindowSurface, RenderTarget, Shader,
 };
 
-use math::{Extent, Mat4};
-use raw_window_handle::{RawDisplayHandle, RawWindowHandle};
+use {
+    math::{Extent, Mat4},
+    pollster::block_on,
+    raw_window_handle::{RawDisplayHandle, RawWindowHandle},
+};
 
 pub struct RawOrchestrator {
     surface: RawWindowSurface,
@@ -14,9 +16,7 @@ pub struct RawOrchestrator {
     _adapter: RawAdapter,
     device: RawGraphicsDevice,
     target: RenderTarget,
-    global: RawGlobalBindGroupLayout,
-    _material: RawMaterialBindGroupLayout,
-    object: RawObjectBindGroupLayout,
+    layouts: RawBindGroupLayouts,
 }
 
 impl RawOrchestrator {
@@ -24,7 +24,7 @@ impl RawOrchestrator {
         raw_window_handle: RawWindowHandle,
         raw_display_handle: RawDisplayHandle,
     ) -> Result<RawOrchestrator, OrchestratorError> {
-        pollster::block_on(Self::new(raw_window_handle, raw_display_handle))
+        block_on(Self::new(raw_window_handle, raw_display_handle))
     }
 
     pub async fn new(
@@ -81,9 +81,7 @@ impl RawOrchestrator {
             MultiSampleTexture::new(&device, Extent::hd(), config.format),
         );
 
-        let global = RawGlobalBindGroupLayout::new(&device);
-        let material = RawMaterialBindGroupLayout::new(&device);
-        let object = RawObjectBindGroupLayout::new(&device);
+        let layouts = RawBindGroupLayouts::new(&device);
 
         let instance = RawGpuInstance::new(instance);
         let adapter = RawAdapter::new(adapter);
@@ -95,9 +93,7 @@ impl RawOrchestrator {
             _instance: instance,
             _adapter: adapter,
             device,
-            global,
-            _material: material,
-            object,
+            layouts,
             target,
         })
     }
@@ -178,7 +174,7 @@ impl RawOrchestrator {
     }
 
     pub fn create_gpu_model(&self, mat4: Mat4) -> RawGpuModel {
-        self.device.create_gpu_model(mat4, self.object.raw())
+        self.device.create_gpu_model(mat4, self.layouts.object())
     }
 
     pub fn create_gpu_material(&self, material: &Material, shader: &Shader) -> RawGpuMaterial {
@@ -187,6 +183,6 @@ impl RawOrchestrator {
     }
 
     pub fn create_gpu_camera(&self, mat4: Mat4) -> RawGpuCamera {
-        self.device.create_gpu_camera(mat4, self.global.raw())
+        self.device.create_gpu_camera(mat4, self.layouts.global())
     }
 }

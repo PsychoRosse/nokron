@@ -4,7 +4,7 @@ use math::Extent;
 
 #[derive(Debug)]
 pub struct DepthBufferTexture {
-    texture: wgpu::Texture,
+    _texture: wgpu::Texture,
     view: wgpu::TextureView,
     size: Extent,
 }
@@ -15,7 +15,7 @@ impl DepthBufferTexture {
 
 impl DepthBufferTexture {
     pub(crate) fn new(device: &wgpu::Device, size: Extent) -> Self {
-        let texture = device.create_texture(&wgpu::TextureDescriptor {
+        let _texture = device.create_texture(&wgpu::TextureDescriptor {
             label: Some("Depth Buffer Texture"),
             size: wgpu::Extent3d {
                 width: size.width(),
@@ -30,10 +30,10 @@ impl DepthBufferTexture {
             view_formats: &[],
         });
 
-        let view = texture.create_view(&wgpu::TextureViewDescriptor::default());
+        let view = _texture.create_view(&wgpu::TextureViewDescriptor::default());
 
         Self {
-            texture,
+            _texture,
             view,
             size,
         }
@@ -41,11 +41,11 @@ impl DepthBufferTexture {
 }
 
 impl DepthBufferTexture {
-    pub fn texture(&self) -> &wgpu::Texture {
-        &self.texture
+    pub(crate) fn _texture(&self) -> &wgpu::Texture {
+        &self._texture
     }
 
-    pub fn view(&self) -> &wgpu::TextureView {
+    pub(crate) fn view(&self) -> &wgpu::TextureView {
         &self.view
     }
 
