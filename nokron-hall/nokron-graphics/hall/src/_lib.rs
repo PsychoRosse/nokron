@@ -1,5 +1,4 @@
 mod camera;
-mod component;
 mod frame;
 mod gpu;
 mod material;
@@ -8,9 +7,10 @@ mod model;
 mod pipeline;
 mod plugin;
 mod queue;
+mod shader;
 mod texture;
 
 pub use {
-    camera::*, component::*, frame::*, gpu::*, material::*, mesh::*, model::*, pipeline::*,
-    plugin::*, queue::*, texture::*,
+    camera::*, frame::*, gpu::*, material::*, mesh::*, model::*, pipeline::*, plugin::*, queue::*,
+    shader::*, texture::*,
 };

@@ -30,8 +30,10 @@ impl MainCamera {
     pub fn get(&self) -> &Camera {
         &self.camera
     }
+}
 
-    pub fn raw(&self) -> &RawGpuCamera {
-        &self.raw_camera
+impl MainCamera {
+    pub(crate) fn bind_group(&self) -> &wgpu::BindGroup {
+        self.raw_camera.bind_group()
     }
 }

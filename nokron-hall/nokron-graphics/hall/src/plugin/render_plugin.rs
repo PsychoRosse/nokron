@@ -1,6 +1,6 @@
 use crate::{
     ActiveCamera, Camera, Color, DrawPassDescriptor, MainCamera, Material, Mesh, MeshRenderer,
-    RawOrchestrator, RenderItem, RenderQueue, Shader, Space, Transform,
+    RawOrchestrator, RenderItem, RenderQueue, Shader, Space, Transform, shader_path,
 };
 
 use ecs::{
@@ -41,10 +41,7 @@ fn demo_scene_startup_system(mut commands: RuntimeCommands) {
             MeshRenderer::new(
                 Mesh::cube(),
                 Material::new(Color::RED),
-                Shader::new(
-                    include_str!("../../../../../nokron-resources/wgsl/vertex.wgsl"),
-                    include_str!("../../../../../nokron-resources/wgsl/fragment.wgsl"),
-                ),
+                Shader::from_str(shader_path!("vertex", "fragment")),
             ),
         ))
         .unwrap();
@@ -64,8 +61,8 @@ fn camera_renderer_startup(mut commands: RuntimeCommands, orcshest: Res<RawOrche
 fn free_camera_move_system(
     time: Res<Time>,
     input: Res<Input>,
-    mut transforms: FindMut<Transform>,
     active: Find<ActiveCamera>,
+    mut transforms: FindMut<Transform>,
 ) {
     const HORIZONTAL_SENS: f32 = 100.0;
     const VERTICAL_SENS: f32 = 100.0;
@@ -141,8 +138,8 @@ fn render_queue_system(
 fn render_update(
     orchest: Res<RawOrchestrator>,
     queue: Res<RenderQueue>,
-    mut camera: FindMut<MainCamera>,
     active: Find<ActiveCamera>,
+    mut camera: FindMut<MainCamera>,
 ) {
     for (_, (camera, _)) in (&mut camera, &active).iter() {
         if let Ok(mut frame) = orchest.begin_frame() {
@@ -151,7 +148,7 @@ fn render_update(
                     color: Color::BLACK,
                 },
                 |pass| {
-                    pass.set_camera(camera.raw());
+                    pass.set_camera(camera);
 
                     for item in queue.iter() {
                         pass.set_pipeline(item.pipeline());

@@ -1,4 +1,4 @@
-use crate::{RawGpuCamera, RawGpuMaterial, RawGpuMesh, RawGpuModel, RawRenderPipeline};
+use crate::{MainCamera, RawGpuMaterial, RawGpuMesh, RawGpuModel, RawRenderPipeline};
 
 #[derive(Debug)]
 pub struct RawDrawPass<'p> {
@@ -16,7 +16,7 @@ impl<'p> RawDrawPass<'p> {
         self.raw.set_pipeline(pipeline.raw());
     }
 
-    pub fn set_camera(&mut self, camera: &RawGpuCamera) {
+    pub fn set_camera(&mut self, camera: &MainCamera) {
         self.raw.set_bind_group(0, camera.bind_group(), &[]);
     }
 
