@@ -1,6 +1,6 @@
 use crate::{Event, EventBuffer, Scene, SystemParam, SystemParamError, UnsafeScene};
 
-use std::panic::Location;
+use std::{any::type_name, panic::Location};
 
 pub struct Speaker<'w, E: Event> {
     buffer: &'w mut EventBuffer<E>,
@@ -30,7 +30,7 @@ impl<E: Event> SystemParam for Speaker<'_, E> {
         let buffer = scene
             .get_event_mut::<E>()
             .ok_or(SystemParamError::EventNotRegistered {
-                event: std::any::type_name::<E>(),
+                event: type_name::<E>(),
                 location: Location::caller(),
             })?;
 

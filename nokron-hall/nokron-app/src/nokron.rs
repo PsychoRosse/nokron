@@ -3,10 +3,7 @@ use window::{
     WindowAttributes, WindowEvent, WindowFrontend, WindowHandle, WindowId, WindowResizedEvent,
 };
 
-use {
-    ecs::{Plugin, PluginRegistry, Registry, Scene, Scheduler, UnsafeScene},
-    graphics::RawOrchestrator,
-};
+use ecs::{Plugin, PluginRegistry, Registry, Scene, Scheduler, UnsafeScene};
 
 #[derive(Default)]
 pub struct Nokron {
@@ -38,21 +35,9 @@ impl Nokron {
 impl Application for Nokron {
     fn start(
         &mut self,
-        window: &impl WindowFrontend,
-        handle: &impl WindowHandle,
+        _window: &impl WindowFrontend,
+        _handle: &impl WindowHandle,
     ) -> Result<(), ApplicationError> {
-        let target = handle
-            .target()
-            .map_err(|_| ApplicationError::TargetHandleCreate)?;
-
-        let mut orchestrator =
-            RawOrchestrator::block_on_new(target.raw_window(), target.raw_display())
-                .map_err(|_| ApplicationError::OrchestratorCreate)?;
-
-        orchestrator.resize(window.size());
-
-        self.scene.insert_res(orchestrator);
-
         self.scheduler
             .startup(UnsafeScene::from_scene(&mut self.scene))
             .map_err(ApplicationError::SystemStartup)?;

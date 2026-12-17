@@ -11,5 +11,5 @@ pub enum ApplicationError {
     #[error("System startup failed: {0}")]
     SystemStartup(#[source] SchedulerError),
     #[error("System execution failed: {0}")]
-    SystemExecution(#[source] Sched`ulerError),
+    SystemExecution(#[source] SchedulerError),
 }

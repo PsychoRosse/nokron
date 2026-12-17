@@ -83,6 +83,3 @@ impl_join_tuple!(A:a:0, B:b:1, C:c:2, D:d:3, E:e:4, F:f:5, G:g:6, H:h:7, I:i:8);
 impl_join_tuple!(A:a:0, B:b:1, C:c:2, D:d:3, E:e:4, F:f:5, G:g:6, H:h:7, I:i:8, J:j:9);
 impl_join_tuple!(A:a:0, B:b:1, C:c:2, D:d:3, E:e:4, F:f:5, G:g:6, H:h:7, I:i:8, J:j:9, K:k:10);
 impl_join_tuple!(A:a:0, B:b:1, C:c:2, D:d:3, E:e:4, F:f:5, G:g:6, H:h:7, I:i:8, J:j:9, K:k:10, L:l:11);
-impl_join_tuple!(
-    A:a:0, B:b:1, C:c:2, D:d:3, E:e:4, F:f:5, G:g:6, H:h:7, I:i:8, J:j:9, K:k:10, L:l:11, M:m:12
-);
