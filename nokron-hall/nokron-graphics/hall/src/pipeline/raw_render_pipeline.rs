@@ -1,20 +1,18 @@
-use crate::{RawBindGroupLayouts, RawGraphicsipeline, Vertex};
+use crate::{MultiSampleTexture, RawBindGroupLayouts, Vertex};
 
 #[derive(Debug)]
 pub struct RawRenderPipeline {
-    pipeline: RawGraphicsipeline,
-    layouts: RawBindGroupLayouts,
+    pipeline: wgpu::RenderPipeline,
 }
 
 impl RawRenderPipeline {
     pub fn new(
         device: &wgpu::Device,
         config: &wgpu::SurfaceConfiguration,
+        layouts: &RawBindGroupLayouts,
         vertex_source: &str,
         fragment_source: &str,
     ) -> Self {
-        let layouts = RawBindGroupLayouts::new(device);
-
         let layout = device.create_pipeline_layout(&wgpu::PipelineLayoutDescriptor {
             label: Some("Render Pipeline Layout"),
             bind_group_layouts: &[
@@ -68,7 +66,7 @@ impl RawRenderPipeline {
                 bias: wgpu::DepthBiasState::default(),
             }),
             multisample: wgpu::MultisampleState {
-                count: 4,
+                count: MultiSampleTexture::DEFAULT_SAMPLE_COUNT,
                 mask: !0,
                 alpha_to_coverage_enabled: false,
             },
@@ -76,26 +74,12 @@ impl RawRenderPipeline {
             cache: None,
         });
 
-        let pipeline = RawGraphicsipeline::new(pipeline);
-
-        Self { pipeline, layouts }
+        Self { pipeline }
     }
 }
 
 impl RawRenderPipeline {
     pub fn raw(&self) -> &wgpu::RenderPipeline {
-        self.pipeline.raw()
-    }
-
-    pub fn global_layout(&self) -> &wgpu::BindGroupLayout {
-        self.layouts.global()
-    }
-
-    pub fn material_layout(&self) -> &wgpu::BindGroupLayout {
-        self.layouts.material()
-    }
-
-    pub fn object_layout(&self) -> &wgpu::BindGroupLayout {
-        self.layouts.object()
+        &self.pipeline
     }
 }

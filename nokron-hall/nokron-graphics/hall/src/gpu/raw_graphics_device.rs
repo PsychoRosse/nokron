@@ -1,4 +1,7 @@
-use crate::{Material, Mesh, RawGpuCamera, RawGpuMaterial, RawGpuMesh, RawGpuModel, Shader};
+use crate::{
+    Material, Mesh, RawBindGroupLayouts, RawGpuCamera, RawGpuMaterial, RawGpuMesh, RawGpuModel,
+    Shader,
+};
 
 use math::Mat4;
 
@@ -53,10 +56,11 @@ impl RawGraphicsDevice {
     pub(crate) fn create_gpu_material(
         &self,
         config: &wgpu::SurfaceConfiguration,
+        layouts: &RawBindGroupLayouts,
         material: &Material,
         shader: &Shader,
     ) -> RawGpuMaterial {
-        RawGpuMaterial::new(&self.device, config, material, shader)
+        RawGpuMaterial::new(&self.device, config, layouts, material, shader)
     }
 
     pub(crate) fn create_gpu_camera(

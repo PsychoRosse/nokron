@@ -1,3 +1,5 @@
+use bytemuck::{Pod, Zeroable};
+
 use crate::{
     DepthBufferTexture, FrameError, Material, Mesh, MultiSampleTexture, OrchestratorError,
     RawAdapter, RawBindGroupLayouts, RawFrame, RawGpuCamera, RawGpuInstance, RawGpuMaterial,
@@ -82,7 +84,6 @@ impl RawOrchestrator {
         );
 
         let layouts = RawBindGroupLayouts::new(&device);
-
         let instance = RawGpuInstance::new(instance);
         let adapter = RawAdapter::new(adapter);
         let device = RawGraphicsDevice::new(device, queue);
@@ -100,11 +101,7 @@ impl RawOrchestrator {
 }
 
 impl RawOrchestrator {
-    pub(crate) fn _write_buffer<T: bytemuck::Pod + bytemuck::Zeroable>(
-        &self,
-        buffer: &wgpu::Buffer,
-        data: &[T],
-    ) {
+    pub(crate) fn _write_buffer<T: Pod + Zeroable>(&self, buffer: &wgpu::Buffer, data: &[T]) {
         self.device.write_buffer(buffer, data);
     }
 
@@ -179,7 +176,7 @@ impl RawOrchestrator {
 
     pub fn create_gpu_material(&self, material: &Material, shader: &Shader) -> RawGpuMaterial {
         self.device
-            .create_gpu_material(self.surface.config(), material, shader)
+            .create_gpu_material(self.surface.config(), &self.layouts, material, shader)
     }
 
     pub fn create_gpu_camera(&self, mat4: Mat4) -> RawGpuCamera {

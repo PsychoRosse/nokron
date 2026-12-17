@@ -1,5 +1,7 @@
 use crate::{Mesh, RawGraphicsDevice};
 
+use bytemuck::cast_slice;
+
 use wgpu::util::DeviceExt;
 
 #[derive(Debug, Clone)]
@@ -13,14 +15,14 @@ impl RawGpuMesh {
     pub fn new(device: &wgpu::Device, mesh: &Mesh) -> Self {
         let vertex_buffer = device.create_buffer_init(&wgpu::util::BufferInitDescriptor {
             label: Some("Vertex Buffer"),
-            contents: bytemuck::cast_slice(mesh.vertices()),
-            usage: wgpu::BufferUsages::VERTEX,
+            contents: cast_slice(mesh.vertices()),
+            usage: wgpu::BufferUsages::VERTEX | wgpu::BufferUsages::COPY_DST,
         });
 
         let index_buffer = device.create_buffer_init(&wgpu::util::BufferInitDescriptor {
             label: Some("Index Buffer"),
-            contents: bytemuck::cast_slice(mesh.indices()),
-            usage: wgpu::BufferUsages::INDEX,
+            contents: cast_slice(mesh.indices()),
+            usage: wgpu::BufferUsages::INDEX | wgpu::BufferUsages::COPY_DST,
         });
 
         let index_count = mesh.indices().len() as u32;

@@ -1,6 +1,8 @@
-use crate::{Material, MaterialUniform, RawGraphicsDevice, RawRenderPipeline, Shader};
+use crate::{
+    Material, MaterialUniform, RawBindGroupLayouts, RawGraphicsDevice, RawRenderPipeline, Shader,
+};
 
-use std::slice::from_ref;
+use {bytemuck::bytes_of, std::slice::from_ref};
 
 use wgpu::util::DeviceExt;
 
@@ -15,20 +17,22 @@ impl RawGpuMaterial {
     pub fn new(
         device: &wgpu::Device,
         config: &wgpu::SurfaceConfiguration,
+        layouts: &RawBindGroupLayouts,
         material: &Material,
         shader: &Shader,
     ) -> Self {
-        let pipeline = RawRenderPipeline::new(device, config, shader.vertex(), shader.fragment());
+        let pipeline =
+            RawRenderPipeline::new(device, config, layouts, shader.vertex(), shader.fragment());
 
         let buffer = device.create_buffer_init(&wgpu::util::BufferInitDescriptor {
             label: Some("Material Buffer"),
-            contents: bytemuck::bytes_of(&MaterialUniform::from_material(material)),
+            contents: bytes_of(&MaterialUniform::from_material(material)),
             usage: wgpu::BufferUsages::UNIFORM | wgpu::BufferUsages::COPY_DST,
         });
 
         let bind_group = device.create_bind_group(&wgpu::BindGroupDescriptor {
             label: Some("Material Bind Group"),
-            layout: pipeline.material_layout(),
+            layout: layouts.material(),
             entries: &[wgpu::BindGroupEntry {
                 binding: 0,
                 resource: buffer.as_entire_binding(),

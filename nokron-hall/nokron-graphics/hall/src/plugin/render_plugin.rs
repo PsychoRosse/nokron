@@ -6,8 +6,9 @@ pub struct RenderPlugin;
 
 impl Plugin for RenderPlugin {
     fn build(&self, registry: &mut Registry) {
-        registry.has_res(RenderQueue::default());
-        registry.has_system(RenderStage, render_update);
+        registry
+            .has_res(RenderQueue::default())
+            .has_system(RenderStage, render_update);
     }
 }
 
